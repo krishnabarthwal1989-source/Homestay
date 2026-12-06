@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AdminProvider, useAdmin } from './context/AdminContext.jsx';
 import { SiteProvider, useSite } from './context/SiteContext.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
+import TabErrorBoundary from './components/TabErrorBoundary.jsx';
 import WelcomeQuiz from './components/WelcomeQuiz.jsx';
 import Navbar from './components/Navbar.jsx';
 import MascotGuide from './components/MascotGuide.jsx';
@@ -25,7 +26,8 @@ function readHasSeenQuiz() {
 }
 
 function HomestayShell() {
-  const { activeTab, setActiveTab, isAdmin, editorMode, toast, clearQuizSeen } = useSite();
+  const { activeTab, setActiveTab, isAdmin, editorMode, toast, clearQuizSeen, retrySync, t } =
+    useSite();
   const { previewDevice, layoutEditMode, setSelectedElementId } = useAdmin();
   const [hasSeenQuiz, setHasSeenQuiz] = useState(() => readHasSeenQuiz());
 
@@ -88,7 +90,13 @@ function HomestayShell() {
         }`}
       >
         <MascotGuide onRetakeQuiz={handleRetakeQuiz} />
-        {renderActiveTab()}
+        <TabErrorBoundary
+          resetKey={activeTab}
+          tabName={t?.tabs?.[activeTab] || activeTab}
+          onRetry={retrySync}
+        >
+          {renderActiveTab()}
+        </TabErrorBoundary>
       </main>
 
       <LayoutInspector />

@@ -17,7 +17,7 @@ import SectionPhotosBlock from '../components/SectionPhotosBlock.jsx';
 export default function QuestionsTab() {
   const { content, updateDraft, updateUiCopy, moveSection, showToast, t } = useSite();
   const ui = content.uiCopy || homestayConfig.uiCopy;
-  const mealPricing = getEffectiveMealPrice(content.meals, content.pricing);
+  const mealPricing = getEffectiveMealPrice(content);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');

@@ -2,7 +2,7 @@ import { Plus, Check } from 'lucide-react';
 import { useSite } from '../context/SiteContext.jsx';
 import { useAdmin } from '../context/AdminContext.jsx';
 import homestayConfig from '../data/homestayConfig.js';
-import { getEffectiveRoomPrice } from '../utils/pricingEngine.js';
+import { getEffectiveRoomPrice, formatInr } from '../utils/pricingEngine.js';
 import Card from '../components/Card.jsx';
 import InlineEditField, { ItemActionButtons } from '../components/InlineEditField.jsx';
 import EditableSectionWrapper from '../components/EditableSectionWrapper.jsx';
@@ -60,7 +60,7 @@ export default function ExploreTab() {
 
   const recommendedRoom = preferSingleKitchen ? singleRoom || doubleRoom : doubleRoom;
   const recommendedRate = recommendedRoom
-    ? getEffectiveRoomPrice(recommendedRoom, content.pricing)
+    ? getEffectiveRoomPrice(recommendedRoom, content, quizAnswers)
     : null;
 
   const taglineParts = [
@@ -208,11 +208,11 @@ export default function ExploreTab() {
                     <div>
                       {recommendedRate?.isAdjusted && (
                         <span className="text-xs text-[#52606D] line-through mr-1.5 tabular-nums">
-                          ₹{Number(recommendedRate.basePrice).toLocaleString('en-IN')}
+                          ₹{formatInr(recommendedRate.basePrice)}
                         </span>
                       )}
                       <span className="text-2xl sm:text-3xl font-semibold text-[#1E4620] tabular-nums">
-                        ₹{Number(recommendedRate?.effectivePrice ?? recommendedRoom.price).toLocaleString('en-IN')}
+                        ₹{formatInr(recommendedRate?.effectivePrice ?? recommendedRoom.price)}
                       </span>
                       <span className="text-xs text-[#52606D] ml-1">{t.labels.perNight}</span>
                     </div>
@@ -456,9 +456,9 @@ export default function ExploreTab() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {(content.photoPlaceholders || []).map((slot, sIdx) => (
                 <VisualEditable
-                  key={slot.key}
-                  id={`explore-photo-slot-${slot.key}`}
-                  label={slot.label.replace(/^\[Owner Photo:\s*|\]$/g, '')}
+                  key={slot.key || sIdx}
+                  id={`explore-photo-slot-${slot.key || sIdx}`}
+                  label={String(slot.label || 'Photo').replace(/^\[Owner Photo:\s*|\]$/g, '')}
                 >
                   <div className="space-y-1">
                     <PhotoSlot slot={slot.key} label={slot.label} />

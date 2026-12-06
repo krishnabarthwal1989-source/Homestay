@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { MessageSquare, Copy, Check, Plus } from 'lucide-react';
 import { useSite } from '../context/SiteContext.jsx';
 import homestayConfig from '../data/homestayConfig.js';
-import { getEffectiveRoomPrice } from '../utils/pricingEngine.js';
+import { getEffectiveRoomPrice, formatInr } from '../utils/pricingEngine.js';
 import Card from '../components/Card.jsx';
 import InlineEditField, { ItemActionButtons } from '../components/InlineEditField.jsx';
 import EditableSectionWrapper from '../components/EditableSectionWrapper.jsx';
@@ -266,10 +266,13 @@ export default function BookTab() {
                     className="w-full min-h-[44px] rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1F2937] focus:border-[#1E4620] focus:bg-[#FFFFFF] focus:outline-none"
                   >
                     {(content.rooms || []).map((room, rIdx) => {
-                      const rate = getEffectiveRoomPrice(room, content.pricing);
+                      const rate = getEffectiveRoomPrice(room, content, {
+                        travellers: quizAnswers?.travellers,
+                        duration: nights,
+                      });
                       return (
                         <option key={room.type || rIdx} value={room.label}>
-                          {room.label} — ₹{Number(rate.effectivePrice).toLocaleString('en-IN')}/night
+                          {room.label} — ₹{formatInr(rate.effectivePrice)}/night
                         </option>
                       );
                     })}

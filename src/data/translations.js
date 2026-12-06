@@ -8,9 +8,9 @@ import { getEffectiveRoomPrice, getEffectiveMealPrice } from '../utils/pricingEn
 function getLiveRatesSummary(content) {
   const firstRoom = content?.rooms?.[0];
   const roomPrice = firstRoom
-    ? getEffectiveRoomPrice(firstRoom, content?.pricing).effectivePrice
+    ? getEffectiveRoomPrice(firstRoom, content).finalPrice
     : 0;
-  const mealPrice = getEffectiveMealPrice(content?.meals, content?.pricing).effectivePrice;
+  const mealPrice = getEffectiveMealPrice(content).finalPrice;
   return { roomPrice, mealPrice };
 }
 

@@ -40,11 +40,113 @@ function mergeContent(base, overrides) {
     if (key === 'updatedAt') continue;
     if (isPlainObject(base[key]) && isPlainObject(overrideVal)) {
       merged[key] = mergeContent(base[key], overrideVal);
+    } else if (Array.isArray(base[key]) && !Array.isArray(overrideVal)) {
+      // Never allow a corrupt non-array value to overwrite an expected array field
+      continue;
+    } else if (isPlainObject(base[key]) && !isPlainObject(overrideVal)) {
+      // Never allow a corrupt non-object value to overwrite an expected object field
+      continue;
     } else {
       merged[key] = overrideVal;
     }
   }
   return merged;
+}
+
+/**
+ * Guarantees every array/object shape expected by Explore, Rates, Book, Care, and Questions
+ * is strictly valid regardless of partial Firestore documents or stale localStorage cache.
+ */
+function normalizeSiteContent(raw) {
+  const merged = mergeContent(homestayConfig, isPlainObject(raw) ? raw : {});
+
+  const safeRooms = Array.isArray(merged.rooms)
+    ? merged.rooms
+        .filter((r) => isPlainObject(r))
+        .map((r, idx) => ({
+          type: String(r.type || `room-${idx}`),
+          label: String(r.label || `Room ${idx + 1}`),
+          count: Number.isFinite(Number(r.count)) ? Math.max(0, Number(r.count)) : 1,
+          price: Number.isFinite(Number(r.price)) ? Math.max(0, Number(r.price)) : 0,
+          description: typeof r.description === 'string' ? r.description : '',
+          features: Array.isArray(r.features)
+            ? r.features.filter((f) => typeof f === 'string' && f.trim().length > 0)
+            : [],
+        }))
+    : homestayConfig.rooms;
+
+  const safeMeals = isPlainObject(merged.meals)
+    ? {
+        veg: merged.meals.veg !== false,
+        fromPrice: Number.isFinite(Number(merged.meals.fromPrice))
+          ? Math.max(0, Number(merged.meals.fromPrice))
+          : homestayConfig.meals.fromPrice,
+        note: typeof merged.meals.note === 'string' ? merged.meals.note : homestayConfig.meals.note,
+        shopNote:
+          typeof merged.meals.shopNote === 'string'
+            ? merged.meals.shopNote
+            : homestayConfig.meals.shopNote,
+      }
+    : homestayConfig.meals;
+
+  const safeSectionOrder = {
+    explore:
+      Array.isArray(merged.sectionOrder?.explore) && merged.sectionOrder.explore.length > 0
+        ? merged.sectionOrder.explore
+        : homestayConfig.sectionOrder.explore,
+    rates:
+      Array.isArray(merged.sectionOrder?.rates) && merged.sectionOrder.rates.length > 0
+        ? merged.sectionOrder.rates
+        : homestayConfig.sectionOrder.rates,
+    care:
+      Array.isArray(merged.sectionOrder?.care) && merged.sectionOrder.care.length > 0
+        ? merged.sectionOrder.care
+        : homestayConfig.sectionOrder.care,
+    questions:
+      Array.isArray(merged.sectionOrder?.questions) && merged.sectionOrder.questions.length > 0
+        ? merged.sectionOrder.questions
+        : homestayConfig.sectionOrder.questions,
+    book:
+      Array.isArray(merged.sectionOrder?.book) && merged.sectionOrder.book.length > 0
+        ? merged.sectionOrder.book
+        : homestayConfig.sectionOrder.book,
+  };
+
+  return {
+    ...merged,
+    name: typeof merged.name === 'string' && merged.name.trim() ? merged.name : homestayConfig.name,
+    address:
+      typeof merged.address === 'string' && merged.address.trim()
+        ? merged.address
+        : homestayConfig.address,
+    host: typeof merged.host === 'string' && merged.host.trim() ? merged.host : homestayConfig.host,
+    phones: Array.isArray(merged.phones) ? merged.phones.map(String) : homestayConfig.phones,
+    whatsapp: typeof merged.whatsapp === 'string' ? merged.whatsapp : '',
+    rooms: safeRooms.length > 0 ? safeRooms : homestayConfig.rooms,
+    meals: safeMeals,
+    layout: Array.isArray(merged.layout) ? merged.layout.filter(Boolean) : homestayConfig.layout,
+    highlights: Array.isArray(merged.highlights)
+      ? merged.highlights.filter((h) => typeof h === 'string')
+      : homestayConfig.highlights,
+    guestCare: Array.isArray(merged.guestCare)
+      ? merged.guestCare.filter((g) => typeof g === 'string')
+      : homestayConfig.guestCare,
+    photoPlaceholders: Array.isArray(merged.photoPlaceholders)
+      ? merged.photoPlaceholders.filter((p) => isPlainObject(p) && p.key)
+      : homestayConfig.photoPlaceholders,
+    customSections: Array.isArray(merged.customSections)
+      ? merged.customSections.filter((s) => isPlainObject(s))
+      : [],
+    uiCopy: {
+      ...homestayConfig.uiCopy,
+      ...(isPlainObject(merged.uiCopy) ? merged.uiCopy : {}),
+    },
+    sectionOrder: safeSectionOrder,
+    pricing: isPlainObject(merged.pricing) ? merged.pricing : homestayConfig.pricing,
+    layoutStyles: isPlainObject(merged.layoutStyles) ? merged.layoutStyles : {},
+    iconStyles: isPlainObject(merged.iconStyles) ? merged.iconStyles : {},
+    photoMeta: isPlainObject(merged.photoMeta) ? merged.photoMeta : {},
+  };
 }
 
 /**
@@ -199,7 +301,7 @@ export function SiteProvider({ children }) {
 
   const [liveContent, setLiveContent] = useState(() => {
     const cached = readCachedOverrides();
-    return cached ? mergeContent(homestayConfig, cached) : homestayConfig;
+    return normalizeSiteContent(cached);
   });
 
   const [draftContent, setDraftContent] = useState(null);
@@ -212,6 +314,15 @@ export function SiteProvider({ children }) {
 
   const [loading, setLoading] = useState(isFirebaseConfigured && Boolean(db));
   const [error, setError] = useState(null);
+  const [syncAttempt, setSyncAttempt] = useState(0);
+
+  const retrySync = useCallback(() => {
+    setError(null);
+    if (db && isFirebaseConfigured) {
+      setLoading(true);
+      setSyncAttempt((n) => n + 1);
+    }
+  }, []);
 
   const showToast = useCallback((message) => {
     setToast(message);
@@ -236,7 +347,7 @@ export function SiteProvider({ children }) {
         try {
           const snap = await getDoc(doc(db, 'siteDrafts', 'main'));
           if (!cancelled && snap.exists()) {
-            const restored = mergeContent(homestayConfig, snap.data());
+            const restored = normalizeSiteContent(snap.data());
             setDraftContent(restored);
             writeCachedDraft(restored);
             return;
@@ -247,7 +358,7 @@ export function SiteProvider({ children }) {
       }
       const localDraft = readCachedDraft();
       if (!cancelled && localDraft) {
-        setDraftContent(mergeContent(homestayConfig, localDraft));
+        setDraftContent(normalizeSiteContent(localDraft));
       }
     }
 
@@ -593,7 +704,7 @@ export function SiteProvider({ children }) {
       (snapshot) => {
         if (snapshot.exists()) {
           const overrides = snapshot.data();
-          const merged = mergeContent(homestayConfig, overrides);
+          const merged = normalizeSiteContent(overrides);
           setLiveContent(merged);
           writeCachedContent(merged);
           hydrateFromLiveContent(merged);
@@ -610,11 +721,14 @@ export function SiteProvider({ children }) {
     );
 
     return () => unsubscribe();
-  }, [hydrateFromLiveContent]);
+  }, [hydrateFromLiveContent, syncAttempt]);
 
   // In Editor & Preview modes, owner sees draftContent if present; visitors ALWAYS see liveContent
   const content = useMemo(
-    () => (isAdmin && editorMode !== 'visitor' && draftContent ? draftContent : liveContent),
+    () =>
+      normalizeSiteContent(
+        isAdmin && editorMode !== 'visitor' && draftContent ? draftContent : liveContent
+      ),
     [isAdmin, editorMode, draftContent, liveContent]
   );
 
@@ -669,6 +783,7 @@ export function SiteProvider({ children }) {
       showToast,
       loading,
       error,
+      retrySync,
       language,
       setLanguage,
       t,
@@ -710,6 +825,7 @@ export function SiteProvider({ children }) {
       showToast,
       loading,
       error,
+      retrySync,
       language,
       setLanguage,
       t,
