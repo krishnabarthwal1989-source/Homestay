@@ -1,0 +1,6 @@
+{
+  "name": "Harish Ji Homestay",
+  "description": "A peaceful mountain homestay with direct owner rates, pure vegetarian home kitchen, and quiet natural surroundings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

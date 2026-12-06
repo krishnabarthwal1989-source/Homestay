@@ -1,0 +1,172 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner() {
+      return isVerified() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'krishnabarthwal1989@gmail.com' ||
+        request.auth.token.email == 'abarthwal@gmail.com'
+      );
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalList(data, field, maxLen) {
+      return !(field in data) || (data[field] is list && data[field].size() <= maxLen);
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasOnly([
+        'name',
+        'address',
+        'host',
+        'phones',
+        'whatsapp',
+        'rooms',
+        'meals',
+        'layout',
+        'highlights',
+        'customFeatures',
+        'guestCare',
+        'photoPlaceholders',
+        'photos',
+        'extraPhotos',
+        'sectionPhotos',
+        'photoMeta',
+        'tariffNote',
+        'advanceBanner',
+        'uiCopy',
+        'customSections',
+        'sectionOrder',
+        'pricing',
+        'layoutStyles',
+        'iconStyles',
+        'updatedAt'
+      ])
+      && ('updatedAt' in data) && data.updatedAt == request.time
+      && isOptionalString(data, 'name', 120)
+      && isOptionalString(data, 'address', 240)
+      && isOptionalString(data, 'host', 100)
+      && isOptionalString(data, 'whatsapp', 32)
+      && isOptionalString(data, 'tariffNote', 500)
+      && isOptionalString(data, 'advanceBanner', 500)
+      && isOptionalList(data, 'phones', 6)
+      && isOptionalList(data, 'rooms', 12)
+      && isOptionalList(data, 'layout', 15)
+      && isOptionalList(data, 'highlights', 30)
+      && isOptionalList(data, 'customFeatures', 30)
+      && isOptionalList(data, 'guestCare', 30)
+      && isOptionalList(data, 'photoPlaceholders', 12)
+      && isOptionalList(data, 'extraPhotos', 40)
+      && isOptionalList(data, 'sectionPhotos', 40)
+      && isOptionalList(data, 'customSections', 30)
+      && (!('meals' in data) || data.meals is map)
+      && (!('photos' in data) || data.photos is map)
+      && (!('photoMeta' in data) || data.photoMeta is map)
+      && (!('uiCopy' in data) || data.uiCopy is map)
+      && (!('sectionOrder' in data) || data.sectionOrder is map)
+      && (!('pricing' in data) || data.pricing is map)
+      && (!('layoutStyles' in data) || data.layoutStyles is map)
+      && (!('iconStyles' in data) || data.iconStyles is map);
+    }
+
+    function isValidQuestion(data) {
+      return data.keys().hasAll(['name', 'email', 'message', 'createdAt'])
+        && data.keys().hasOnly(['name', 'email', 'message', 'createdAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.message is string && data.message.size() >= 2 && data.message.size() <= 1500
+        && data.createdAt == request.time;
+    }
+
+    // Published homestay site content (e.g., siteContent/main) — public read, owner-only write
+    match /siteContent/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if isOwner();
+      allow create: if isValidId(docId) && isValidSiteContent(incoming()) && isOwner();
+      allow update: if isValidId(docId) && isValidSiteContent(incoming()) && isOwner()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'address',
+          'host',
+          'phones',
+          'whatsapp',
+          'rooms',
+          'meals',
+          'layout',
+          'highlights',
+          'customFeatures',
+          'guestCare',
+          'photoPlaceholders',
+          'photos',
+          'extraPhotos',
+          'sectionPhotos',
+          'photoMeta',
+          'tariffNote',
+          'advanceBanner',
+          'uiCopy',
+          'customSections',
+          'sectionOrder',
+          'pricing',
+          'layoutStyles',
+          'iconStyles',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(docId) && isOwner();
+    }
+
+    // Private owner drafts (e.g., siteDrafts/main) — strictly owner-only read & write
+    match /siteDrafts/{docId} {
+      allow get: if isValidId(docId) && isOwner();
+      allow list: if isOwner();
+      allow create: if isValidId(docId) && isValidSiteContent(incoming()) && isOwner();
+      allow update: if isValidId(docId) && isValidSiteContent(incoming()) && isOwner();
+      allow delete: if isValidId(docId) && isOwner();
+    }
+
+    // Guest questions: public validated create; owner-only read/manage to protect PII
+    match /questions/{questionId} {
+      allow create: if isValidId(questionId) && isValidQuestion(incoming());
+      allow get: if isValidId(questionId) && isOwner();
+      allow list: if isOwner();
+      allow update: if false;
+      allow delete: if isValidId(questionId) && isOwner();
+    }
+
+    // Owner RBAC records: strictly isolated
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isOwner();
+      allow list, create, update, delete: if false;
+    }
+  }
+}

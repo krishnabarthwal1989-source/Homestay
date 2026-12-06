@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #FAF9F6;
+  --color-surface: #FFFFFF;
+  --color-pine: #1E4620;
+  --color-pine-dark: #163618;
+  --color-pine-soft: #EDF3ED;
+  --color-ink: #1F2937;
+  --color-ink-muted: #52606D;
+  --color-hairline: #E6E3DC;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #E8EFEA;
+    color: #1F2937;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: transparent;
+    color: #1F2937;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Seamless GPU-composited continuous horizontal cloud & valley mist tracks */
+@keyframes hjh-cloud-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes hjh-mist-marquee {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hjh-morning-glow {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes hjh-horizon-breathe {
+  0%, 100% {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.06) translate3d(-0.6%, -0.4%, 0);
+  }
+}
+
+.hjh-cloud-track-slow {
+  animation: hjh-cloud-marquee 78s linear infinite;
+}
+
+.hjh-cloud-track-mid {
+  animation: hjh-cloud-marquee 52s linear infinite;
+}
+
+.hjh-mist-track {
+  animation: hjh-mist-marquee 64s linear infinite;
+}
+
+.hjh-morning-glow {
+  animation: hjh-morning-glow 9s ease-in-out infinite;
+}
+
+.hjh-horizon-breathe {
+  animation: hjh-horizon-breathe 28s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hjh-cloud-track-slow,
+  .hjh-cloud-track-mid,
+  .hjh-mist-track,
+  .hjh-morning-glow,
+  .hjh-horizon-breathe {
+    animation: none;
+  }
+}

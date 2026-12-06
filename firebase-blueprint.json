@@ -1,0 +1,77 @@
+{
+  "entities": {
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Owner-editable overrides for Harish Ji Homestay property details, headings, labels, buttons, dynamic pricing, responsive layout styles, icon/shape styles, photo metadata, and photo URLs.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "address": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "host": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "whatsapp": { "type": "string", "maxLength": 32 },
+        "tariffNote": { "type": "string", "maxLength": 500 },
+        "advanceBanner": { "type": "string", "maxLength": 500 },
+        "phones": { "type": "array" },
+        "rooms": { "type": "array" },
+        "meals": { "type": "object" },
+        "layout": { "type": "array" },
+        "highlights": { "type": "array" },
+        "customFeatures": { "type": "array" },
+        "guestCare": { "type": "array" },
+        "photoPlaceholders": { "type": "array" },
+        "photos": { "type": "object" },
+        "extraPhotos": { "type": "array" },
+        "sectionPhotos": { "type": "array" },
+        "photoMeta": { "type": "object" },
+        "uiCopy": { "type": "object" },
+        "customSections": { "type": "array" },
+        "sectionOrder": { "type": "object" },
+        "pricing": { "type": "object" },
+        "layoutStyles": { "type": "object" },
+        "iconStyles": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedAt"]
+    },
+    "GuestQuestion": {
+      "title": "GuestQuestion",
+      "description": "A question submitted by a prospective guest via the Questions tab.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "message", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicit owner UID allowlist record for Firestore RBAC.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["owner"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteContent/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Publicly readable published homestay site content document (siteContent/main), writable only by verified owner."
+    },
+    "/siteDrafts/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Private owner-only unpublished drafts for the Visual Website Editor; zero visitor access."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/GuestQuestion" },
+      "description": "Guest questions collection; public create with strict schema validation, owner-only read/delete to isolate PII."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Owner RBAC lookup documents; readable only by owner, never client-writable by non-owners."
+    }
+  }
+}
