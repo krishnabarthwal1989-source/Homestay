@@ -40,19 +40,19 @@ export default function OwnerUnlock({ email = '', onDone }) {
   };
 
   return (
-    <div className="mt-3 rounded-xl border border-[rgba(227,182,91,0.45)] bg-[#241810] p-3.5 transition-all space-y-2.5">
-      <p className="text-sm font-medium text-[#F6DFA4]">Owner Verification</p>
+    <div className="mt-3 rounded-xl border border-[#D9BF93] bg-[#F5E9D4] p-3.5 transition-all space-y-2.5">
+      <p className="text-sm font-semibold text-[#3A2817]">Owner Verification</p>
 
       <button
         type="button"
         disabled={busy}
         onClick={handleGoogle}
-        className="w-full min-h-[44px] rounded-lg border border-[rgba(227,182,91,0.55)] bg-[rgba(227,182,91,0.12)] px-4 py-2 text-sm font-semibold text-[#F6DFA4] hover:bg-[#E3B65B] hover:text-[#1B120C] disabled:opacity-60 transition-colors cursor-pointer"
+        className="w-full min-h-[44px] rounded-lg border border-[#D9BF93] bg-[#FBF4E6] px-4 py-2 text-sm font-semibold text-[#3A2817] hover:bg-[#E2B84D]/35 disabled:opacity-60 transition-colors cursor-pointer"
       >
         {busy ? 'Signing in...' : 'Sign in with Google'}
       </button>
 
-      <div className="pt-2 border-t border-[rgba(227,182,91,0.22)]">
+      <div className="pt-2 border-t border-[#D9BF93]">
         <input
           type="password"
           value={pass}
@@ -66,16 +66,16 @@ export default function OwnerUnlock({ email = '', onDone }) {
               submit();
             }
           }}
-          className="mt-1.5 w-full min-h-[44px] rounded-lg border border-[rgba(227,182,91,0.35)] bg-[#1B120C] px-3 py-2 text-sm text-[#F5EBDD] placeholder:text-[#D8C7B1]/55 focus:border-[#E3B65B] focus:outline-none"
+          className="mt-1.5 w-full min-h-[44px] rounded-lg border border-[#D9BF93] bg-[#FBF4E6] px-3 py-2 text-sm text-[#3A2817] placeholder:text-[#6B5136]/65 focus:border-[#8B5E34] focus:outline-none"
           placeholder="Or enter owner passcode"
         />
-        {bad && <p className="mt-1.5 text-xs text-[#FCA5A5]">Wrong passcode</p>}
-        {error && <p className="mt-1.5 text-xs text-[#FCA5A5]">{error}</p>}
+        {bad && <p className="mt-1.5 text-xs font-medium text-red-700">Wrong passcode</p>}
+        {error && <p className="mt-1.5 text-xs font-medium text-red-700">{error}</p>}
         <button
           type="button"
           disabled={busy}
           onClick={submit}
-          className="mt-2.5 min-h-[44px] rounded-lg bg-[#E3B65B] px-4 py-2 text-sm font-semibold text-[#1B120C] hover:bg-[#F6DFA4] disabled:opacity-60 transition-colors cursor-pointer"
+          className="mt-2.5 min-h-[44px] rounded-lg bg-[#8B5E34] px-4 py-2 text-sm font-semibold text-[#FBF4E6] hover:bg-[#734C28] disabled:opacity-60 transition-colors cursor-pointer"
         >
           {busy ? 'Unlocking...' : 'Unlock'}
         </button>

@@ -196,7 +196,7 @@ export default function OwnerActionSheet() {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/60 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-[#3A2817]/35 backdrop-blur-[2px]"
       onClick={() => {
         setPickingIcon(false);
         closeActionSheet();
@@ -207,11 +207,11 @@ export default function OwnerActionSheet() {
         aria-modal="true"
         aria-label={activeSheetItem.label || 'Edit item'}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-t-3xl bg-[#241810] border-t border-[rgba(227,182,91,0.45)] shadow-2xl px-4 pt-4 pb-6 space-y-4 max-h-[85dvh] overflow-y-auto text-[#F5EBDD]"
+        className="w-full max-w-lg rounded-t-3xl bg-[#FBF4E6] border-t border-[#D9BF93] shadow-[0_-10px_30px_rgba(58,40,23,0.14)] px-4 pt-4 pb-6 space-y-4 max-h-[85dvh] overflow-y-auto text-[#3A2817]"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3">
-          <p className="text-lg font-semibold text-[#F6DFA4] truncate">
+          <p className="text-lg font-semibold text-[#3A2817] truncate">
             {activeSheetItem.label || (isHi ? 'बदलाव करें' : 'Edit Item')}
           </p>
           <button
@@ -221,7 +221,7 @@ export default function OwnerActionSheet() {
               closeActionSheet();
             }}
             aria-label={isHi ? 'बंद करें' : 'Close'}
-            className="min-h-[48px] min-w-[48px] rounded-xl border border-[rgba(227,182,91,0.45)] bg-transparent text-[#F6DFA4] flex items-center justify-center hover:bg-[rgba(227,182,91,0.14)] cursor-pointer shrink-0"
+            className="min-h-[48px] min-w-[48px] rounded-xl border border-[#D9BF93] bg-[#F5E9D4] text-[#3A2817] flex items-center justify-center hover:bg-[#E2B84D]/35 cursor-pointer shrink-0"
           >
             <X className="h-5 w-5" />
           </button>
@@ -241,7 +241,7 @@ export default function OwnerActionSheet() {
             type="button"
             disabled={busy}
             onClick={handleReplaceClick}
-            className="min-h-[52px] rounded-xl bg-[#E3B65B] text-[#1B120C] px-4 py-2.5 text-base font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#F6DFA4] disabled:opacity-60 cursor-pointer"
+            className="min-h-[52px] rounded-xl bg-[#8B5E34] text-[#FBF4E6] px-4 py-2.5 text-base font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#734C28] disabled:opacity-60 cursor-pointer"
           >
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImageIcon className="h-5 w-5" />}
             <span>{isHi ? 'बदलें' : 'Replace'}</span>
@@ -250,18 +250,18 @@ export default function OwnerActionSheet() {
           <button
             type="button"
             onClick={handleCut}
-            className="min-h-[52px] rounded-xl border border-[rgba(227,182,91,0.55)] bg-transparent text-[#F6DFA4] px-4 py-2.5 text-base font-medium inline-flex items-center justify-center gap-2 hover:bg-[rgba(227,182,91,0.14)] cursor-pointer"
+            className="min-h-[52px] rounded-xl border border-[#D9BF93] bg-[#F5E9D4] text-[#3A2817] px-4 py-2.5 text-base font-medium inline-flex items-center justify-center gap-2 hover:bg-[#EFE0C4] cursor-pointer"
           >
-            <Scissors className="h-5 w-5 text-[#E3B65B]" />
+            <Scissors className="h-5 w-5 text-[#8B5E34]" />
             <span>{isHi ? 'कट' : 'Cut'}</span>
           </button>
 
           <button
             type="button"
             onClick={handleCopy}
-            className="min-h-[52px] rounded-xl border border-[rgba(227,182,91,0.55)] bg-transparent text-[#F6DFA4] px-4 py-2.5 text-base font-medium inline-flex items-center justify-center gap-2 hover:bg-[rgba(227,182,91,0.14)] cursor-pointer"
+            className="min-h-[52px] rounded-xl border border-[#D9BF93] bg-[#F5E9D4] text-[#3A2817] px-4 py-2.5 text-base font-medium inline-flex items-center justify-center gap-2 hover:bg-[#EFE0C4] cursor-pointer"
           >
-            <Copy className="h-5 w-5 text-[#E3B65B]" />
+            <Copy className="h-5 w-5 text-[#8B5E34]" />
             <span>{isHi ? 'कॉपी' : 'Copy'}</span>
           </button>
 
@@ -269,17 +269,17 @@ export default function OwnerActionSheet() {
             type="button"
             disabled={!clipboardItem}
             onClick={handlePaste}
-            className="min-h-[52px] rounded-xl border border-[rgba(227,182,91,0.55)] bg-transparent text-[#F6DFA4] px-4 py-2.5 text-base font-medium inline-flex items-center justify-center gap-2 hover:bg-[rgba(227,182,91,0.14)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="min-h-[52px] rounded-xl border border-[#D9BF93] bg-[#F5E9D4] text-[#3A2817] px-4 py-2.5 text-base font-medium inline-flex items-center justify-center gap-2 hover:bg-[#EFE0C4] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
           >
-            <ClipboardPaste className="h-5 w-5 text-[#E3B65B]" />
+            <ClipboardPaste className="h-5 w-5 text-[#8B5E34]" />
             <span>{isHi ? 'पेस्ट' : 'Paste'}</span>
           </button>
         </div>
 
         {/* Inline Icon Picker when Replace is tapped on an Icon Card */}
         {pickingIcon && isIconCardItem && (
-          <div className="rounded-2xl bg-[#1B120C] border border-[rgba(227,182,91,0.35)] p-3 space-y-2">
-            <p className="text-sm font-semibold text-[#F6DFA4]">
+          <div className="rounded-2xl bg-[#F1E4CD] border border-[#D9BF93] p-3 space-y-2">
+            <p className="text-sm font-semibold text-[#3A2817]">
               {isHi ? 'आइकन चुनें' : 'Choose Icon'}
             </p>
             <div className="grid grid-cols-4 gap-2">
@@ -295,7 +295,7 @@ export default function OwnerActionSheet() {
                     }
                     setPickingIcon(false);
                   }}
-                  className="min-h-[48px] rounded-xl border border-[rgba(227,182,91,0.35)] bg-[#2B1C12] flex items-center justify-center text-[#F6DFA4] hover:bg-[#E3B65B] hover:text-[#1B120C] cursor-pointer"
+                  className="min-h-[48px] rounded-xl border border-[#D9BF93] bg-[#FBF4E6] flex items-center justify-center text-[#8B5E34] hover:bg-[#8B5E34] hover:text-[#FBF4E6] cursor-pointer"
                 >
                   <Icon className="h-6 w-6" />
                 </button>
@@ -306,7 +306,7 @@ export default function OwnerActionSheet() {
 
         {/* Size: Small / Medium / Large */}
         <div className="space-y-2">
-          <p className="text-sm font-semibold text-[#D8C7B1]">{isHi ? 'आकार' : 'Size'}</p>
+          <p className="text-sm font-semibold text-[#6B5136]">{isHi ? 'आकार' : 'Size'}</p>
           <div className="grid grid-cols-3 gap-2">
             {[
               { id: 'small', en: 'Small', hi: 'छोटा' },
@@ -321,8 +321,8 @@ export default function OwnerActionSheet() {
                   onClick={() => setSize(opt.id)}
                   className={`min-h-[48px] rounded-xl border px-3 py-2 text-base font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#E3B65B] text-[#1B120C] border-[#E3B65B] font-semibold'
-                      : 'bg-transparent text-[#F5EBDD] border-[rgba(227,182,91,0.45)] hover:bg-[rgba(227,182,91,0.14)]'
+                      ? 'bg-[#8B5E34] text-[#FBF4E6] border-[#8B5E34] font-semibold'
+                      : 'bg-[#F5E9D4] text-[#3A2817] border-[#D9BF93] hover:bg-[#EFE0C4]'
                   }`}
                 >
                   {isHi ? opt.hi : opt.en}
@@ -334,7 +334,7 @@ export default function OwnerActionSheet() {
 
         {/* Shape: Square / Rounded / Circle */}
         <div className="space-y-2">
-          <p className="text-sm font-semibold text-[#D8C7B1]">{isHi ? 'आकृति' : 'Shape'}</p>
+          <p className="text-sm font-semibold text-[#6B5136]">{isHi ? 'आकृति' : 'Shape'}</p>
           <div className="grid grid-cols-3 gap-2">
             {[
               { id: 'square', en: 'Square', hi: 'चौकोर' },
@@ -349,8 +349,8 @@ export default function OwnerActionSheet() {
                   onClick={() => setShape(opt.id)}
                   className={`min-h-[48px] rounded-xl border px-3 py-2 text-base font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#E3B65B] text-[#1B120C] border-[#E3B65B] font-semibold'
-                      : 'bg-transparent text-[#F5EBDD] border-[rgba(227,182,91,0.45)] hover:bg-[rgba(227,182,91,0.14)]'
+                      ? 'bg-[#8B5E34] text-[#FBF4E6] border-[#8B5E34] font-semibold'
+                      : 'bg-[#F5E9D4] text-[#3A2817] border-[#D9BF93] hover:bg-[#EFE0C4]'
                   }`}
                 >
                   {isHi ? opt.hi : opt.en}
@@ -365,7 +365,7 @@ export default function OwnerActionSheet() {
           <button
             type="button"
             onClick={handleDelete}
-            className="min-h-[52px] rounded-xl border border-red-400/50 bg-red-950/65 text-red-200 px-4 py-2.5 text-base font-semibold inline-flex items-center justify-center gap-2 hover:bg-red-700 hover:text-white transition-colors cursor-pointer"
+            className="min-h-[52px] rounded-xl border border-red-300 bg-red-50 text-red-800 px-4 py-2.5 text-base font-semibold inline-flex items-center justify-center gap-2 hover:bg-red-700 hover:text-white transition-colors cursor-pointer"
           >
             <Trash2 className="h-5 w-5" />
             <span>{isHi ? 'हटाएँ' : 'Delete'}</span>
@@ -375,7 +375,7 @@ export default function OwnerActionSheet() {
             <button
               type="button"
               onClick={handleUndo}
-              className="min-h-[52px] rounded-xl border border-[rgba(227,182,91,0.6)] bg-[rgba(227,182,91,0.14)] text-[#F6DFA4] px-4 py-2.5 text-base font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#E3B65B] hover:text-[#1B120C] transition-colors cursor-pointer"
+              className="min-h-[52px] rounded-xl border border-[#D9BF93] bg-[#E2B84D]/35 text-[#3A2817] px-4 py-2.5 text-base font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#E2B84D] transition-colors cursor-pointer"
             >
               <Undo2 className="h-5 w-5" />
               <span>{isHi ? 'वापस करें' : 'Undo'}</span>

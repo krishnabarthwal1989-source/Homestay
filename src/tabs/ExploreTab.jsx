@@ -112,10 +112,10 @@ export default function ExploreTab() {
                 body: (recommendedRoom.features || []).slice(0, 2).join(' · '),
               }}
             >
-              <Card className="border-[rgba(227,182,91,0.5)] h-full">
+              <Card className="border-[#D9BF93] h-full">
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                   <div className="space-y-2 flex-1 min-w-0">
-                    <div className="text-xs font-semibold text-[#E3B65B] tracking-normal flex flex-wrap items-center gap-1">
+                    <div className="text-xs font-semibold text-[#8B5E34] tracking-normal flex flex-wrap items-center gap-1">
                       <InlineEditField
                         value={ui.recommendedKicker || 'Recommended for you'}
                         label="Edit recommended label"
@@ -126,7 +126,7 @@ export default function ExploreTab() {
                     </div>
                     <h2
                       id="recommended-room-heading"
-                      className="text-xl sm:text-2xl font-semibold text-[#F5EBDD]"
+                      className="text-xl sm:text-2xl font-semibold text-[#3A2817]"
                     >
                       {recommendedRoom.label}
                     </h2>
@@ -134,26 +134,26 @@ export default function ExploreTab() {
                       {(recommendedRoom.features || []).slice(0, 2).map((feat, fIdx) => (
                         <li
                           key={`rec-feat-${fIdx}`}
-                          className="flex items-start gap-2 text-sm text-[#D8C7B1]"
+                          className="flex items-start gap-2 text-sm text-[#6B5136]"
                         >
-                          <Check className="h-4 w-4 text-[#E3B65B] shrink-0 mt-0.5" />
+                          <Check className="h-4 w-4 text-[#8B5E34] shrink-0 mt-0.5" />
                           <span>{feat}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="sm:text-right flex sm:flex-col items-baseline sm:items-end justify-between gap-2 pt-3 sm:pt-0 border-t sm:border-t-0 border-[rgba(227,182,91,0.22)]">
+                  <div className="sm:text-right flex sm:flex-col items-baseline sm:items-end justify-between gap-2 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#D9BF93]/75">
                     <div>
                       {recommendedRate?.isAdjusted && (
-                        <span className="text-xs text-[#D8C7B1]/75 line-through mr-1.5 tabular-nums">
+                        <span className="text-xs text-[#6B5136] line-through mr-1.5 tabular-nums">
                           ₹{formatInr(recommendedRate.basePrice)}
                         </span>
                       )}
-                      <span className="text-2xl sm:text-3xl font-semibold text-[#F6DFA4] tabular-nums">
+                      <span className="text-2xl sm:text-3xl font-semibold text-[#8B5E34] tabular-nums">
                         ₹{formatInr(recommendedRate?.effectivePrice ?? recommendedRoom.price)}
                       </span>
-                      <span className="text-xs text-[#D8C7B1] ml-1">{t.labels.perNight}</span>
+                      <span className="text-xs text-[#6B5136] ml-1">{t.labels.perNight}</span>
                     </div>
                     <InlineEditField
                       value={ui.recommendedCta || t.tabs.rates}
@@ -163,7 +163,7 @@ export default function ExploreTab() {
                       <button
                         type="button"
                         onClick={() => setActiveTab('rates')}
-                        className="min-h-[44px] px-4 py-2 rounded-xl bg-[#E3B65B] text-[#1B120C] text-sm font-semibold hover:bg-[#F6DFA4] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                        className="min-h-[44px] px-4 py-2 rounded-xl bg-[#8B5E34] text-[#FBF4E6] text-sm font-semibold hover:bg-[#734C28] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                       >
                         {ui.recommendedCta || t.tabs.rates}
                       </button>
@@ -186,7 +186,7 @@ export default function ExploreTab() {
           >
             <h2
               id="property-layout-heading"
-              className="text-xl sm:text-2xl font-semibold text-[#F5EBDD]"
+              className="text-xl sm:text-2xl font-semibold text-[#3A2817]"
             >
               {ui.propertyLayoutHeading || 'Property Layout'}
             </h2>
@@ -222,7 +222,7 @@ export default function ExploreTab() {
                         defaultBoxWidth={40}
                         defaultBoxHeight={40}
                       />
-                      <span className="text-xs font-semibold text-[#E3B65B] tabular-nums">
+                      <span className="text-xs font-semibold text-[#8B5E34] tabular-nums">
                         0{idx + 1}
                       </span>
                     </div>
@@ -233,7 +233,7 @@ export default function ExploreTab() {
                         onSave={(val) => handleLayoutEdit(idx, 'title', val)}
                         className="w-full"
                       >
-                        <h3 className="text-base font-semibold text-[#F5EBDD] font-sans">
+                        <h3 className="text-base font-semibold text-[#3A2817] font-sans">
                           {title}
                         </h3>
                       </InlineEditField>
@@ -244,7 +244,7 @@ export default function ExploreTab() {
                         onSave={(val) => handleLayoutEdit(idx, 'detail', val)}
                         className="w-full"
                       >
-                        <p className="text-sm text-[#D8C7B1] leading-relaxed">{detail}</p>
+                        <p className="text-sm text-[#6B5136] leading-relaxed">{detail}</p>
                       </InlineEditField>
                     </div>
                   </Card>
@@ -266,7 +266,7 @@ export default function ExploreTab() {
           >
             <h2
               id="highlights-heading"
-              className="text-xl sm:text-2xl font-semibold text-[#F5EBDD]"
+              className="text-xl sm:text-2xl font-semibold text-[#3A2817]"
             >
               {ui.highlightsHeading || 'Highlights'}
             </h2>
@@ -291,7 +291,7 @@ export default function ExploreTab() {
                   }}
                   onDelete={() => handleHighlightDelete(idx)}
                 >
-                  <div className="rounded-2xl border border-[rgba(227,182,91,0.35)] bg-[rgba(43,28,18,0.75)] backdrop-blur-[12px] shadow-[0_8px_24px_rgba(0,0,0,0.28)] hover:border-[rgba(227,182,91,0.6)] hover:shadow-[0_10px_28px_rgba(227,182,91,0.12)] transition-all p-4 flex items-center gap-3 h-full">
+                  <div className="rounded-2xl border border-[#D9BF93] bg-[#FBF4E6] shadow-[0_4px_16px_rgba(58,40,23,0.06)] hover:border-[#C5A26E] hover:shadow-[0_6px_20px_rgba(139,94,52,0.1)] transition-all p-4 flex items-center gap-3 h-full">
                     <EditableIcon
                       id={`highlight-${idx}`}
                       defaultIcon={iconName}
@@ -306,7 +306,7 @@ export default function ExploreTab() {
                         onSave={(val) => handleHighlightEdit(idx, val)}
                         className="w-full"
                       >
-                        <span className="text-sm font-medium text-[#F5EBDD] leading-snug block">
+                        <span className="text-sm font-medium text-[#3A2817] leading-snug block">
                           {highlight}
                         </span>
                       </InlineEditField>
@@ -330,7 +330,7 @@ export default function ExploreTab() {
           >
             <h2
               id="photos-heading"
-              className="text-xl sm:text-2xl font-semibold text-[#F5EBDD]"
+              className="text-xl sm:text-2xl font-semibold text-[#3A2817]"
             >
               {ui.photosHeading || t.labels.ownerPhotosHeading}
             </h2>
@@ -364,12 +364,12 @@ export default function ExploreTab() {
           label="Edit homestay name"
           onSave={(val) => updateLocalized((target) => ({ ...target, name: val }))}
         >
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#F5EBDD]">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#3A2817]">
             {content.name}
           </h1>
         </InlineEditField>
 
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-base font-medium text-[#F6DFA4]">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-base font-semibold text-[#8B5E34]">
           <span>{t.labels.hostedBy}</span>
           <InlineEditField
             value={content.host}
@@ -380,10 +380,10 @@ export default function ExploreTab() {
           </InlineEditField>
         </div>
 
-        <p className="text-sm sm:text-base text-[#D8C7B1] flex flex-wrap items-center gap-x-2 gap-y-1">
+        <p className="text-sm sm:text-base text-[#6B5136] flex flex-wrap items-center gap-x-2 gap-y-1">
           {taglineParts.map((part, idx) => (
             <span key={`${part}-${idx}`} className="inline-flex items-center gap-2">
-              {idx > 0 && <span aria-hidden="true" className="text-[#E3B65B]/70">·</span>}
+              {idx > 0 && <span aria-hidden="true" className="text-[#8B5E34]/65">·</span>}
               <span>{part}</span>
             </span>
           ))}

@@ -54,7 +54,7 @@ export default function CustomSectionsBlock({ tab }) {
               label="Edit heading"
               onSave={(val) => handleEdit(section.id, 'heading', val)}
             >
-              <h2 className="text-xl font-semibold text-[#F5EBDD]">{section.heading}</h2>
+              <h2 className="text-xl font-semibold text-[#3A2817]">{section.heading}</h2>
             </InlineEditField>
 
             <InlineEditField
@@ -65,7 +65,7 @@ export default function CustomSectionsBlock({ tab }) {
               onSave={(val) => handleEdit(section.id, 'body', val)}
               className="w-full"
             >
-              <p className="text-sm sm:text-[15px] text-[#D8C7B1] leading-relaxed whitespace-pre-line">
+              <p className="text-sm sm:text-[15px] text-[#6B5136] leading-relaxed whitespace-pre-line">
                 {section.body}
               </p>
             </InlineEditField>

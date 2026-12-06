@@ -78,14 +78,14 @@ export default function RatesTab() {
         <section aria-label="Room tariff cards" className="space-y-4">
           {activeOffers.length > 0 && (
             <Card tint className="space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#E3B65B]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#8B5E34]">
                 <Tag className="h-3.5 w-3.5 shrink-0" />
                 <span>{isHi ? 'वर्तमान विशेष दरें' : 'Currently Active Pricing & Discounts'}</span>
               </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#F5EBDD]">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#3A2817]">
                 {activeOffers.map((offer, oIdx) => (
                   <span key={`${offer.title}-${oIdx}`}>
-                    <strong className="text-[#F6DFA4]">{offer.title}:</strong> {offer.detail}
+                    <strong className="text-[#8B5E34]">{offer.title}:</strong> {offer.detail}
                   </span>
                 ))}
               </div>
@@ -125,7 +125,7 @@ export default function RatesTab() {
                             updateRoomNumeric(idx, (r) => ({ ...r, count: Number(val) }))
                           }
                         >
-                          <p className="text-xs font-medium text-[#D8C7B1] tabular-nums">
+                          <p className="text-xs font-medium text-[#6B5136] tabular-nums">
                             {safeCount} {t?.labels?.roomsAvailable || 'rooms'}
                           </p>
                         </InlineEditField>
@@ -135,14 +135,14 @@ export default function RatesTab() {
                           onSave={(val) => updateRoomText(idx, (r) => ({ ...r, label: val }))}
                           className="w-full"
                         >
-                          <h2 className="text-xl font-semibold text-[#F5EBDD]">{safeLabel}</h2>
+                          <h2 className="text-xl font-semibold text-[#3A2817]">{safeLabel}</h2>
                         </InlineEditField>
                       </div>
 
                       <div className="space-y-1">
                         <div className="flex items-baseline gap-1.5 flex-wrap">
                           {rate.isAdjusted && (
-                            <span className="text-base text-[#D8C7B1]/70 line-through tabular-nums">
+                            <span className="text-base text-[#6B5136] line-through tabular-nums">
                               ₹{formatInr(rate.basePrice)}
                             </span>
                           )}
@@ -154,22 +154,22 @@ export default function RatesTab() {
                               updateRoomNumeric(idx, (r) => ({ ...r, price: Number(val) }))
                             }
                           >
-                            <span className="text-3xl sm:text-4xl font-semibold text-[#F6DFA4] tabular-nums">
+                            <span className="text-3xl sm:text-4xl font-semibold text-[#8B5E34] tabular-nums">
                               ₹{formatInr(rate.effectivePrice)}
                             </span>
                           </InlineEditField>
-                          <span className="text-sm text-[#D8C7B1]">
+                          <span className="text-sm text-[#6B5136]">
                             {t?.labels?.perNight || '/ night'}
                           </span>
                         </div>
                         {Array.isArray(rate.appliedLabels) && rate.appliedLabels.length > 0 && (
-                          <p className="text-xs font-medium text-[#E3B65B]">
+                          <p className="text-xs font-medium text-[#8B5E34]">
                             {rate.appliedLabels.join(' · ')}
                           </p>
                         )}
                       </div>
 
-                      <div className="text-sm text-[#D8C7B1] leading-relaxed">
+                      <div className="text-sm text-[#6B5136] leading-relaxed">
                         <InlineEditField
                           value={room.description || ''}
                           multiline
@@ -184,13 +184,13 @@ export default function RatesTab() {
                         </InlineEditField>
                       </div>
 
-                      <ul className="space-y-2 pt-2 border-t border-[rgba(227,182,91,0.22)]">
+                      <ul className="space-y-2 pt-2 border-t border-[#D9BF93]/75">
                         {safeFeatures.map((feature, fIdx) => (
                           <li
                             key={`room-${idx}-feat-${fIdx}`}
-                            className="flex items-start gap-2.5 text-sm text-[#F5EBDD]"
+                            className="flex items-start gap-2.5 text-sm text-[#3A2817]"
                           >
-                            <Check className="h-4 w-4 text-[#E3B65B] shrink-0 mt-0.5" />
+                            <Check className="h-4 w-4 text-[#8B5E34] shrink-0 mt-0.5" />
                             <InlineEditField
                               value={feature}
                               label={`Edit room feature ${fIdx + 1}`}
@@ -210,13 +210,13 @@ export default function RatesTab() {
                       </ul>
                     </div>
 
-                    <div className="pt-3 border-t border-[rgba(227,182,91,0.22)]">
+                    <div className="pt-3 border-t border-[#D9BF93]/75">
                       <InlineEditField
                         value={ui.mealsBilledNote || 'Meals & shop billed separately'}
                         label="Edit meals note"
                         onSave={(val) => updateUiCopy('mealsBilledNote', val)}
                       >
-                        <p className="text-xs text-[#D8C7B1]">
+                        <p className="text-xs text-[#6B5136]">
                           {ui.mealsBilledNote || 'Meals & shop billed separately'}
                         </p>
                       </InlineEditField>
@@ -263,7 +263,7 @@ export default function RatesTab() {
                   }
                   className="w-full"
                 >
-                  <p className="text-sm sm:text-[15px] font-medium text-[#F6DFA4] leading-relaxed">
+                  <p className="text-sm sm:text-[15px] font-medium text-[#3A2817] leading-relaxed">
                     {safeContent.tariffNote}
                   </p>
                 </InlineEditField>
@@ -282,7 +282,7 @@ export default function RatesTab() {
             label="Edit Food & Shop heading"
             onSave={(val) => updateUiCopy('foodShopHeading', val)}
           >
-            <h2 id="food-shop-heading" className="text-xl sm:text-2xl font-semibold text-[#F5EBDD]">
+            <h2 id="food-shop-heading" className="text-xl sm:text-2xl font-semibold text-[#3A2817]">
               {ui.foodShopHeading || 'Food & Shop'}
             </h2>
           </InlineEditField>
@@ -315,16 +315,16 @@ export default function RatesTab() {
                     label="Edit Home Kitchen heading"
                     onSave={(val) => updateUiCopy('homeKitchenTitle', val)}
                   >
-                    <h3 className="text-base font-semibold text-[#F5EBDD] font-sans">
+                    <h3 className="text-base font-semibold text-[#3A2817] font-sans">
                       {ui.homeKitchenTitle || 'Home Kitchen'}
                     </h3>
                   </InlineEditField>
                 </div>
-                <div className="text-sm text-[#D8C7B1] leading-relaxed tabular-nums space-y-1">
+                <div className="text-sm text-[#6B5136] leading-relaxed tabular-nums space-y-1">
                   <div className="flex flex-wrap items-center gap-1">
                     <span>{t?.labels?.mealsFrom || '100% pure-vegetarian, home-cooked, from'}</span>
                     {mealPricing.isAdjusted && (
-                      <span className="line-through text-xs text-[#D8C7B1]/70">
+                      <span className="line-through text-xs text-[#6B5136]">
                         ₹{formatInr(mealPricing.basePrice)}
                       </span>
                     )}
@@ -339,7 +339,7 @@ export default function RatesTab() {
                         }))
                       }
                     >
-                      <strong className="text-[#F6DFA4]">
+                      <strong className="text-[#8B5E34]">
                         ₹{formatInr(mealPricing.effectivePrice)}
                         {t?.labels?.perPlate || '/plate'}
                       </strong>
@@ -389,7 +389,7 @@ export default function RatesTab() {
                     label="Edit Upstairs Shop heading"
                     onSave={(val) => updateUiCopy('upstairsShopTitle', val)}
                   >
-                    <h3 className="text-base font-semibold text-[#F5EBDD] font-sans">
+                    <h3 className="text-base font-semibold text-[#3A2817] font-sans">
                       {ui.upstairsShopTitle || 'Upstairs Shop'}
                     </h3>
                   </InlineEditField>
@@ -406,7 +406,7 @@ export default function RatesTab() {
                   }
                   className="w-full"
                 >
-                  <p className="text-sm text-[#D8C7B1] leading-relaxed">
+                  <p className="text-sm text-[#6B5136] leading-relaxed">
                     {safeContent.meals?.shopNote}
                   </p>
                 </InlineEditField>
@@ -432,7 +432,7 @@ export default function RatesTab() {
               body: safeContent.advanceBanner || '',
             }}
           >
-            <div className="rounded-2xl border border-[rgba(227,182,91,0.55)] bg-[rgba(227,182,91,0.16)] backdrop-blur-[12px] text-[#F6DFA4] px-5 py-5 sm:px-7 sm:py-6 text-center shadow-[0_8px_28px_rgba(227,182,91,0.12)]">
+            <div className="rounded-2xl border border-[#8B5E34] bg-[#8B5E34] text-[#FBF4E6] px-5 py-5 sm:px-7 sm:py-6 text-center shadow-[0_6px_20px_rgba(139,94,52,0.16)]">
               <InlineEditField
                 value={safeContent.advanceBanner || ''}
                 multiline
@@ -442,7 +442,7 @@ export default function RatesTab() {
                 }
                 className="w-full justify-center"
               >
-                <p className="text-sm sm:text-base font-bold leading-relaxed text-[#F6DFA4]">
+                <p className="text-sm sm:text-base font-bold leading-relaxed text-[#FBF4E6]">
                   {safeContent.advanceBanner}
                 </p>
               </InlineEditField>
@@ -465,26 +465,26 @@ export default function RatesTab() {
             label="Edit Rates heading"
             onSave={(val) => updateUiCopy('ratesHeading', val)}
           >
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#F5EBDD]">
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#3A2817]">
               {ui.ratesHeading || t?.tabHeadings?.rates || 'Direct Owner Tariff'}
             </h1>
           </InlineEditField>
 
           {loading && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-[#D8C7B1]">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#E3B65B]" />
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#6B5136]">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#8B5E34]" />
               <span>{isHi ? 'दरें लोड हो रही हैं...' : 'Syncing live rates...'}</span>
             </span>
           )}
         </div>
-        <p className="text-sm text-[#D8C7B1]">
+        <p className="text-sm text-[#6B5136]">
           {safeContent.name} · {t?.labels?.hostedBy || 'Hosted by'} {safeContent.host}
         </p>
       </section>
 
       {error && (
         <Card tint className="flex flex-wrap items-center justify-between gap-3 py-3.5">
-          <p className="text-xs sm:text-sm text-[#F6DFA4]">
+          <p className="text-xs sm:text-sm text-[#3A2817]">
             {isHi
               ? 'सहेजी गई दरें दिखाई जा रही हैं।'
               : 'Showing saved homestay rates while live updates reconnect.'}
@@ -492,7 +492,7 @@ export default function RatesTab() {
           <button
             type="button"
             onClick={retrySync}
-            className="min-h-[48px] inline-flex items-center gap-1.5 rounded-xl bg-[#E3B65B] px-4 py-2 text-sm font-semibold text-[#1B120C] hover:bg-[#F6DFA4] cursor-pointer"
+            className="min-h-[48px] inline-flex items-center gap-1.5 rounded-xl bg-[#8B5E34] px-4 py-2 text-sm font-semibold text-[#FBF4E6] hover:bg-[#734C28] cursor-pointer"
           >
             <RefreshCw className="h-4 w-4" />
             <span>{isHi ? 'पुनः प्रयास करें' : 'Retry'}</span>

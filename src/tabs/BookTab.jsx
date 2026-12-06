@@ -93,7 +93,7 @@ export default function BookTab() {
             body: content.advanceBanner,
           }}
         >
-          <div className="rounded-2xl border border-[rgba(227,182,91,0.55)] bg-[rgba(227,182,91,0.16)] backdrop-blur-[12px] text-[#F6DFA4] px-5 py-4 text-center shadow-[0_8px_28px_rgba(227,182,91,0.12)]">
+          <div className="rounded-2xl border border-[#8B5E34] bg-[#8B5E34] text-[#FBF4E6] px-5 py-4 text-center shadow-[0_6px_20px_rgba(139,94,52,0.16)]">
             <InlineEditField
               value={content.advanceBanner}
               multiline
@@ -103,7 +103,7 @@ export default function BookTab() {
               }
               className="w-full justify-center"
             >
-              <p className="text-sm sm:text-base font-bold leading-relaxed text-[#F6DFA4]">
+              <p className="text-sm sm:text-base font-bold leading-relaxed text-[#FBF4E6]">
                 {content.advanceBanner}
               </p>
             </InlineEditField>
@@ -135,7 +135,7 @@ export default function BookTab() {
                   label="Edit Host Details heading"
                   onSave={(val) => updateUiCopy('hostDetailsHeading', val)}
                 >
-                  <h2 className="text-xl font-semibold text-[#F5EBDD]">
+                  <h2 className="text-xl font-semibold text-[#3A2817]">
                     {ui.hostDetailsHeading || 'Host Details'}
                   </h2>
                 </InlineEditField>
@@ -150,7 +150,7 @@ export default function BookTab() {
                       defaultBoxHeight={30}
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs text-[#D8C7B1]">{t.labels.host}</p>
+                      <p className="text-xs text-[#6B5136]">{t.labels.host}</p>
                       <InlineEditField
                         value={content.host}
                         label="Edit host name"
@@ -158,7 +158,7 @@ export default function BookTab() {
                           updateLocalized((target) => ({ ...target, host: val }))
                         }
                       >
-                        <p className="font-medium text-[#F5EBDD]">{content.host}</p>
+                        <p className="font-medium text-[#3A2817]">{content.host}</p>
                       </InlineEditField>
                     </div>
                   </div>
@@ -172,7 +172,7 @@ export default function BookTab() {
                       defaultBoxHeight={30}
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs text-[#D8C7B1]">{t.labels.address}</p>
+                      <p className="text-xs text-[#6B5136]">{t.labels.address}</p>
                       <InlineEditField
                         value={content.address}
                         label="Edit address"
@@ -180,7 +180,7 @@ export default function BookTab() {
                           updateLocalized((target) => ({ ...target, address: val }))
                         }
                       >
-                        <p className="font-medium text-[#F5EBDD]">{content.address}</p>
+                        <p className="font-medium text-[#3A2817]">{content.address}</p>
                       </InlineEditField>
                     </div>
                   </div>
@@ -194,7 +194,7 @@ export default function BookTab() {
                       defaultBoxHeight={30}
                     />
                     <div className="space-y-1.5 flex-1 min-w-0">
-                      <p className="text-xs text-[#D8C7B1]">{t.labels.phones}</p>
+                      <p className="text-xs text-[#6B5136]">{t.labels.phones}</p>
                       {(content.phones || []).map((phone, idx) => (
                         <div key={`phone-${idx}`}>
                           <InlineEditField
@@ -203,7 +203,7 @@ export default function BookTab() {
                             onSave={(val) => handlePhoneEdit(idx, val)}
                             className="w-full"
                           >
-                            <p className="font-medium text-[#F5EBDD] tabular-nums">{phone}</p>
+                            <p className="font-medium text-[#3A2817] tabular-nums">{phone}</p>
                           </InlineEditField>
                         </div>
                       ))}
@@ -211,8 +211,8 @@ export default function BookTab() {
                   </div>
 
                   {isEditingActive && (
-                    <div className="pt-2 border-t border-[rgba(227,182,91,0.22)]">
-                      <p className="text-xs text-[#D8C7B1] mb-1">
+                    <div className="pt-2 border-t border-[#D9BF93]/75">
+                      <p className="text-xs text-[#6B5136] mb-1">
                         {isHi ? 'व्हाट्सएप नंबर (जैसे 9198XXXXXXXX)' : 'WhatsApp Number (e.g. 9198XXXXXXXX)'}
                       </p>
                       <InlineEditField
@@ -221,7 +221,7 @@ export default function BookTab() {
                         label="Edit WhatsApp number"
                         onSave={(val) => updateDraft((draft) => ({ ...draft, whatsapp: val }))}
                       >
-                        <p className="font-medium text-[#F5EBDD] tabular-nums">
+                        <p className="font-medium text-[#3A2817] tabular-nums">
                           {content.whatsapp || (isHi ? 'नंबर लिखने के लिए टैप करें' : 'Tap to set WhatsApp number')}
                         </p>
                       </InlineEditField>
@@ -229,7 +229,7 @@ export default function BookTab() {
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-[rgba(227,182,91,0.22)]">
+                <div className="pt-3 border-t border-[#D9BF93]/75">
                   <InlineEditField
                     value={content.tariffNote}
                     multiline
@@ -239,7 +239,7 @@ export default function BookTab() {
                     }
                     className="w-full"
                   >
-                    <p className="text-xs text-[#D8C7B1] leading-relaxed">{content.tariffNote}</p>
+                    <p className="text-xs text-[#6B5136] leading-relaxed">{content.tariffNote}</p>
                   </InlineEditField>
                 </div>
               </Card>
@@ -264,7 +264,7 @@ export default function BookTab() {
                   label="Edit WhatsApp Composer heading"
                   onSave={(val) => updateUiCopy('whatsappComposerHeading', val)}
                 >
-                  <h2 className="text-xl font-semibold text-[#F5EBDD]">
+                  <h2 className="text-xl font-semibold text-[#3A2817]">
                     {ui.whatsappComposerHeading || 'Prepare WhatsApp Inquiry'}
                   </h2>
                 </InlineEditField>
@@ -273,7 +273,7 @@ export default function BookTab() {
                   <div>
                     <label
                       htmlFor="book-room-select"
-                      className="block text-sm font-medium text-[#F5EBDD] mb-1.5"
+                      className="block text-sm font-medium text-[#3A2817] mb-1.5"
                     >
                       {t.labels.preferredRoom}
                     </label>
@@ -281,7 +281,7 @@ export default function BookTab() {
                       id="book-room-select"
                       value={selectedRoom}
                       onChange={(e) => setSelectedRoom(e.target.value)}
-                      className="w-full min-h-[48px] rounded-xl border border-[rgba(227,182,91,0.35)] bg-[#1B120C] px-3.5 py-2 text-sm text-[#F5EBDD] focus:border-[#E3B65B] focus:outline-none"
+                      className="w-full min-h-[48px] rounded-xl border border-[#D9BF93] bg-[#FFFBF2] px-3.5 py-2 text-sm text-[#3A2817] focus:border-[#8B5E34] focus:outline-none"
                     >
                       {(content.rooms || []).map((room, rIdx) => {
                         const rate = getEffectiveRoomPrice(room, content, {
@@ -292,7 +292,7 @@ export default function BookTab() {
                           <option
                             key={room.type || rIdx}
                             value={room.label}
-                            className="bg-[#1B120C] text-[#F5EBDD]"
+                            className="bg-[#FBF4E6] text-[#3A2817]"
                           >
                             {room.label} — ₹{formatInr(rate.effectivePrice)}
                             {t.labels.perNight}
@@ -305,7 +305,7 @@ export default function BookTab() {
                   <div>
                     <label
                       htmlFor="book-duration-select"
-                      className="block text-sm font-medium text-[#F5EBDD] mb-1.5"
+                      className="block text-sm font-medium text-[#3A2817] mb-1.5"
                     >
                       {t.labels.stayDuration}
                     </label>
@@ -313,22 +313,22 @@ export default function BookTab() {
                       id="book-duration-select"
                       value={nights}
                       onChange={(e) => setNights(e.target.value)}
-                      className="w-full min-h-[48px] rounded-xl border border-[rgba(227,182,91,0.35)] bg-[#1B120C] px-3.5 py-2 text-sm text-[#F5EBDD] focus:border-[#E3B65B] focus:outline-none"
+                      className="w-full min-h-[48px] rounded-xl border border-[#D9BF93] bg-[#FFFBF2] px-3.5 py-2 text-sm text-[#3A2817] focus:border-[#8B5E34] focus:outline-none"
                     >
-                      <option value="1 Night" className="bg-[#1B120C] text-[#F5EBDD]">
+                      <option value="1 Night" className="bg-[#FBF4E6] text-[#3A2817]">
                         {t.labels.night1}
                       </option>
-                      <option value="2–3 Nights" className="bg-[#1B120C] text-[#F5EBDD]">
+                      <option value="2–3 Nights" className="bg-[#FBF4E6] text-[#3A2817]">
                         {t.labels.nights23}
                       </option>
-                      <option value="Long Stay" className="bg-[#1B120C] text-[#F5EBDD]">
+                      <option value="Long Stay" className="bg-[#FBF4E6] text-[#3A2817]">
                         {t.labels.longStay}
                       </option>
                     </select>
                   </div>
 
-                  <div className="rounded-xl bg-[#1B120C]/90 border border-[rgba(227,182,91,0.3)] p-3.5">
-                    <pre className="text-xs sm:text-sm font-sans text-[#F5EBDD] whitespace-pre-wrap leading-relaxed">
+                  <div className="rounded-xl bg-[#F5E9D4] border border-[#D9BF93] p-3.5">
+                    <pre className="text-xs sm:text-sm font-sans text-[#3A2817] whitespace-pre-wrap leading-relaxed">
                       {inquiryMessage}
                     </pre>
                   </div>
@@ -345,7 +345,7 @@ export default function BookTab() {
                         href={whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#E3B65B] px-5 py-2.5 text-sm font-semibold text-[#1B120C] hover:bg-[#F6DFA4] transition-colors"
+                        className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#8B5E34] px-5 py-2.5 text-sm font-semibold text-[#FBF4E6] hover:bg-[#734C28] transition-colors"
                       >
                         <MessageSquare className="h-4 w-4" />
                         <span>{ui.openWhatsappBtn || 'Open WhatsApp'}</span>
@@ -361,7 +361,7 @@ export default function BookTab() {
                     <button
                       type="button"
                       onClick={handleCopyInquiry}
-                      className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(227,182,91,0.55)] bg-transparent px-4 py-2.5 text-sm font-semibold text-[#F6DFA4] hover:bg-[rgba(227,182,91,0.16)] transition-colors cursor-pointer"
+                      className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#8B5E34] bg-[#FBF4E6] px-4 py-2.5 text-sm font-semibold text-[#8B5E34] hover:bg-[#F1E4CD] transition-colors cursor-pointer"
                     >
                       {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                       <span>{copied ? t.labels.copied : ui.copyInquiryBtn || 'Copy Inquiry Message'}</span>
@@ -387,11 +387,11 @@ export default function BookTab() {
           label="Edit Book heading"
           onSave={(val) => updateUiCopy('bookHeading', val)}
         >
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#F5EBDD]">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#3A2817]">
             {ui.bookHeading || t.tabHeadings.book}
           </h1>
         </InlineEditField>
-        <p className="text-sm text-[#D8C7B1]">
+        <p className="text-sm text-[#6B5136]">
           {content.name} · {t.labels.hostedBy} {content.host}
         </p>
       </section>

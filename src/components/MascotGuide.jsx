@@ -10,7 +10,7 @@ export function LanguageSwitcher({ compact = false }) {
 
   return (
     <div
-      className="inline-flex items-center gap-1 rounded-xl bg-[rgba(43,28,18,0.8)] border border-[rgba(227,182,91,0.35)] p-0.5"
+      className="inline-flex items-center gap-1 rounded-xl bg-[#F1E4CD] border border-[#D9BF93] p-0.5"
       role="group"
       aria-label="Choose language"
     >
@@ -22,10 +22,10 @@ export function LanguageSwitcher({ compact = false }) {
             type="button"
             onClick={() => setLanguage(lang.code)}
             aria-pressed={isActive}
-            className={`min-h-[34px] px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#E3B65B] ${
+            className={`min-h-[34px] px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#8B5E34] ${
               isActive
-                ? 'bg-[#E3B65B] text-[#1B120C] font-semibold'
-                : 'text-[#D8C7B1] hover:text-[#F6DFA4] hover:bg-[rgba(227,182,91,0.12)]'
+                ? 'bg-[#8B5E34] text-[#FBF4E6] font-semibold'
+                : 'text-[#6B5136] hover:text-[#3A2817] hover:bg-[#FBF4E6]'
             }`}
           >
             {compact ? lang.shortLabel : lang.label}
@@ -37,7 +37,7 @@ export function LanguageSwitcher({ compact = false }) {
 }
 
 /**
- * Your Assistant — Friendly butler guide in Royal Dark glass card with gold & brown SVG avatar.
+ * Your Assistant — Friendly butler guide in light cream card with brown & gold SVG avatar.
  * Speaks short, warm, polite sentences in English or Hindi. Owner can edit messages inline.
  */
 export default function MascotGuide({ onRetakeQuiz }) {
@@ -57,16 +57,16 @@ export default function MascotGuide({ onRetakeQuiz }) {
   return (
     <section
       aria-label={assistantTitle}
-      className="mb-6 rounded-2xl border border-[rgba(227,182,91,0.35)] bg-[rgba(43,28,18,0.75)] backdrop-blur-[12px] shadow-[0_8px_28px_rgba(0,0,0,0.35)] transition-[border-color,box-shadow] duration-200 hover:border-[rgba(246,223,164,0.55)] hover:shadow-[0_0_24px_rgba(227,182,91,0.14)] p-4 sm:p-5"
+      className="mb-6 rounded-2xl border border-[#D9BF93] bg-[#FBF4E6] shadow-[0_4px_18px_rgba(58,40,23,0.06)] transition-[border-color,box-shadow] duration-200 hover:border-[#C5A26E] p-4 sm:p-5"
     >
-      <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-[rgba(227,182,91,0.22)]">
+      <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-[#D9BF93]/75">
         <div className="flex items-center gap-2 min-w-0">
           <InlineEditField
             value={assistantTitle}
             label="Edit assistant name"
             onSave={(val) => updateAssistantCopy('name', val)}
           >
-            <span className="text-sm font-semibold text-[#F6DFA4]">{assistantTitle}</span>
+            <span className="text-sm font-semibold text-[#8B5E34]">{assistantTitle}</span>
           </InlineEditField>
         </div>
 
@@ -76,9 +76,9 @@ export default function MascotGuide({ onRetakeQuiz }) {
               type="button"
               onClick={onRetakeQuiz}
               title={t.retakeQuiz}
-              className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-[rgba(227,182,91,0.45)] bg-transparent px-3 py-1 text-xs font-medium text-[#F6DFA4] hover:bg-[rgba(227,182,91,0.14)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-[#D9BF93] bg-[#FBF4E6] px-3 py-1 text-xs font-medium text-[#3A2817] hover:bg-[#F1E4CD] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-3.5 w-3.5 text-[#8B5E34]" />
               <span>{t.retakeQuiz}</span>
             </button>
           )}
@@ -87,7 +87,7 @@ export default function MascotGuide({ onRetakeQuiz }) {
             onClick={() => setMinimized((prev) => !prev)}
             aria-expanded={!minimized}
             aria-label={minimized ? t.labels.showAssistant : t.labels.hideAssistant}
-            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[rgba(227,182,91,0.4)] bg-transparent text-[#F6DFA4] hover:bg-[rgba(227,182,91,0.14)] transition-colors cursor-pointer"
+            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#D9BF93] bg-[#FBF4E6] text-[#3A2817] hover:bg-[#F1E4CD] transition-colors cursor-pointer"
           >
             {minimized ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
           </button>
@@ -101,7 +101,7 @@ export default function MascotGuide({ onRetakeQuiz }) {
           className="w-full flex items-center gap-3 text-left group cursor-pointer"
         >
           <AssistantAvatar size="sm" />
-          <p className="text-sm text-[#D8C7B1] group-hover:text-[#F5EBDD] line-clamp-1">
+          <p className="text-sm text-[#6B5136] group-hover:text-[#3A2817] line-clamp-1">
             {spokenText}
           </p>
         </button>
@@ -109,7 +109,7 @@ export default function MascotGuide({ onRetakeQuiz }) {
         <div className="flex items-center gap-3.5 sm:gap-4">
           <AssistantAvatar size="md" />
           <div className="flex-1 min-w-0">
-            <div className="rounded-xl bg-[rgba(27,18,12,0.58)] border border-[rgba(227,182,91,0.22)] px-4 py-3">
+            <div className="rounded-xl bg-[#F5E9D4] border border-[#D9BF93]/80 px-4 py-3">
               <InlineEditField
                 value={spokenText}
                 multiline
@@ -117,7 +117,7 @@ export default function MascotGuide({ onRetakeQuiz }) {
                 onSave={(val) => updateAssistantCopy(activeTab, val)}
                 className="w-full"
               >
-                <p className="text-sm sm:text-[15px] leading-relaxed text-[#F5EBDD]">
+                <p className="text-sm sm:text-[15px] leading-relaxed text-[#3A2817]">
                   {spokenText}
                 </p>
               </InlineEditField>

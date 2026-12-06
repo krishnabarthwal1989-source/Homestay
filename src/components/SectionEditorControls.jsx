@@ -111,7 +111,7 @@ export function EditableItemFrame({
         style.shape === 'circle' && !isPhoto ? 'text-center' : ''
       } ${
         isEditingActive
-          ? 'border-2 border-dotted border-[#E3B65B]/60 p-1 -m-1 hover:border-[#F6DFA4] transition-colors cursor-pointer'
+          ? 'border-2 border-dotted border-[#8B5E34]/55 p-1 -m-1 hover:border-[#8B5E34] transition-colors cursor-pointer'
           : ''
       } ${className}`}
     >
@@ -156,7 +156,7 @@ export function PasteHereSpot({ tab, placementKey }) {
       <button
         type="button"
         onClick={handlePaste}
-        className="w-full min-h-[48px] rounded-2xl border-2 border-dashed border-[#E3B65B]/65 bg-[rgba(43,28,18,0.85)] px-4 py-2.5 text-base font-semibold text-[#F6DFA4] inline-flex items-center justify-center gap-2 hover:bg-[#E3B65B] hover:text-[#1B120C] transition-colors cursor-pointer"
+        className="w-full min-h-[48px] rounded-2xl border-2 border-dashed border-[#8B5E34]/65 bg-[#FBF4E6] px-4 py-2.5 text-base font-semibold text-[#8B5E34] inline-flex items-center justify-center gap-2 hover:bg-[#8B5E34] hover:text-[#FBF4E6] transition-colors cursor-pointer"
       >
         <ClipboardPaste className="h-5 w-5 shrink-0" />
         <span>
@@ -243,13 +243,13 @@ export function PlacedBlocksList({ tab, placementKey }) {
               onClick={openSheetForBlock}
               className={`${sizeClass} ${
                 isEditingActive
-                  ? 'border-2 border-dotted border-[#E3B65B]/60 rounded-2xl p-1.5 hover:border-[#F6DFA4] cursor-pointer'
+                  ? 'border-2 border-dotted border-[#8B5E34]/55 rounded-2xl p-1.5 hover:border-[#8B5E34] cursor-pointer'
                   : ''
               }`}
             >
               <div className="space-y-2">
                 <div
-                  className={`relative overflow-hidden border border-[rgba(227,182,91,0.35)] bg-[#241810] ${
+                  className={`relative overflow-hidden border border-[#D9BF93] bg-[#FBF4E6] ${
                     block.shape === 'circle' ? 'aspect-square rounded-full' : `aspect-[4/3] ${shapeClass}`
                   }`}
                 >
@@ -261,8 +261,8 @@ export function PlacedBlocksList({ tab, placementKey }) {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="h-full w-full flex flex-col items-center justify-center gap-2 p-4 text-sm text-[#D8C7B1]">
-                      <ImageIcon className="h-6 w-6 text-[#E3B65B]/70" />
+                    <div className="h-full w-full flex flex-col items-center justify-center gap-2 p-4 text-sm text-[#6B5136]">
+                      <ImageIcon className="h-6 w-6 text-[#8B5E34]/75" />
                       <span>{isHi ? 'तस्वीर जोड़ने के लिए टैप करें' : 'Tap to choose photo'}</span>
                     </div>
                   )}
@@ -274,7 +274,7 @@ export function PlacedBlocksList({ tab, placementKey }) {
                     label="Edit caption"
                     onSave={(val) => updateSectionBlock(block.id, { caption: val }, true)}
                   >
-                    <p className="text-sm font-medium text-[#F5EBDD] text-center">
+                    <p className="text-sm font-medium text-[#3A2817] text-center">
                       {block.caption || (isHi ? 'कैप्शन लिखें' : 'Add caption')}
                     </p>
                   </InlineEditField>
@@ -291,7 +291,7 @@ export function PlacedBlocksList({ tab, placementKey }) {
               onClick={openSheetForBlock}
               className={`${sizeClass} ${
                 isEditingActive
-                  ? 'border-2 border-dotted border-[#E3B65B]/60 rounded-2xl p-1 hover:border-[#F6DFA4] cursor-pointer'
+                  ? 'border-2 border-dotted border-[#8B5E34]/55 rounded-2xl p-1 hover:border-[#8B5E34] cursor-pointer'
                   : ''
               }`}
             >
@@ -300,7 +300,7 @@ export function PlacedBlocksList({ tab, placementKey }) {
                   block.size
                 )} ${block.shape === 'circle' ? 'flex-col items-center text-center' : ''}`}
               >
-                <span className="h-11 w-11 rounded-xl bg-[rgba(227,182,91,0.14)] border border-[rgba(227,182,91,0.3)] text-[#F6DFA4] flex items-center justify-center shrink-0">
+                <span className="h-11 w-11 rounded-xl bg-[#F4E5C8] border border-[#D9BF93] text-[#8B5E34] flex items-center justify-center shrink-0">
                   <IconComp className="h-5 w-5" />
                 </span>
                 <div className="flex-1 min-w-0 space-y-1">
@@ -309,7 +309,7 @@ export function PlacedBlocksList({ tab, placementKey }) {
                     label="Edit title"
                     onSave={(val) => updateSectionBlock(block.id, { title: val }, true)}
                   >
-                    <h3 className="text-base font-semibold text-[#F5EBDD] font-sans">
+                    <h3 className="text-base font-semibold text-[#3A2817] font-sans">
                       {block.title || (isHi ? 'शीर्षक' : 'Heading')}
                     </h3>
                   </InlineEditField>
@@ -320,7 +320,7 @@ export function PlacedBlocksList({ tab, placementKey }) {
                     label="Edit details"
                     onSave={(val) => updateSectionBlock(block.id, { body: val }, true)}
                   >
-                    <p className="text-sm text-[#D8C7B1] leading-relaxed">
+                    <p className="text-sm text-[#6B5136] leading-relaxed">
                       {block.body || (isHi ? 'विवरण लिखने के लिए टैप करें' : 'Tap to write details')}
                     </p>
                   </InlineEditField>
@@ -337,7 +337,7 @@ export function PlacedBlocksList({ tab, placementKey }) {
             onClick={openSheetForBlock}
             className={`${sizeClass} ${
               isEditingActive
-                ? 'border-2 border-dotted border-[#E3B65B]/60 rounded-2xl p-1 hover:border-[#F6DFA4] cursor-pointer'
+                ? 'border-2 border-dotted border-[#8B5E34]/55 rounded-2xl p-1 hover:border-[#8B5E34] cursor-pointer'
                 : ''
             }`}
           >
@@ -353,7 +353,7 @@ export function PlacedBlocksList({ tab, placementKey }) {
                   label="Edit title"
                   onSave={(val) => updateSectionBlock(block.id, { title: val }, true)}
                 >
-                  <h3 className="text-lg font-semibold text-[#F5EBDD]">
+                  <h3 className="text-lg font-semibold text-[#3A2817]">
                     {block.title || (isHi ? 'शीर्षक लिखें' : 'Add title')}
                   </h3>
                 </InlineEditField>
@@ -365,7 +365,7 @@ export function PlacedBlocksList({ tab, placementKey }) {
                 label="Edit text"
                 onSave={(val) => updateSectionBlock(block.id, { body: val }, true)}
               >
-                <p className="text-sm sm:text-base text-[#D8C7B1] leading-relaxed whitespace-pre-line">
+                <p className="text-sm sm:text-base text-[#6B5136] leading-relaxed whitespace-pre-line">
                   {block.body || (isHi ? 'लिखने के लिए टैप करें' : 'Tap to type text')}
                 </p>
               </InlineEditField>
@@ -446,22 +446,22 @@ export function SectionEndControls({ tab, sectionKey }) {
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="min-h-[48px] inline-flex items-center gap-2 rounded-xl border-2 border-dotted border-[#E3B65B]/60 bg-[rgba(43,28,18,0.8)] px-5 py-2.5 text-base font-semibold text-[#F6DFA4] hover:bg-[rgba(227,182,91,0.18)] transition-colors cursor-pointer"
+              className="min-h-[48px] inline-flex items-center gap-2 rounded-xl border-2 border-dotted border-[#8B5E34]/60 bg-[#FBF4E6] px-5 py-2.5 text-base font-semibold text-[#8B5E34] hover:bg-[#F5E9D4] transition-colors cursor-pointer"
             >
               <Plus className="h-5 w-5" />
               <span>{isHi ? '+ जोड़ें' : '+ Add'}</span>
             </button>
           ) : (
-            <div className="rounded-2xl border border-[rgba(227,182,91,0.45)] bg-[#241810] p-3 shadow-lg space-y-2.5">
+            <div className="rounded-2xl border border-[#D9BF93] bg-[#FBF4E6] p-3 shadow-md space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-[#F6DFA4]">
+                <span className="text-sm font-semibold text-[#8B5E34]">
                   {isHi ? 'क्या जोड़ना है?' : 'Add to this section'}
                 </span>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close"
-                  className="min-h-[48px] min-w-[48px] rounded-xl text-[#D8C7B1] hover:bg-[rgba(227,182,91,0.12)] flex items-center justify-center cursor-pointer"
+                  className="min-h-[48px] min-w-[48px] rounded-xl text-[#6B5136] hover:bg-[#F1E4CD] flex items-center justify-center cursor-pointer"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -471,7 +471,7 @@ export function SectionEndControls({ tab, sectionKey }) {
                   type="button"
                   disabled={uploading}
                   onClick={() => fileRef.current?.click()}
-                  className="min-h-[52px] rounded-xl bg-[rgba(227,182,91,0.12)] border border-[rgba(227,182,91,0.45)] px-4 py-2.5 text-base font-semibold text-[#F6DFA4] inline-flex items-center justify-center gap-2 hover:bg-[#E3B65B] hover:text-[#1B120C] transition-colors cursor-pointer"
+                  className="min-h-[52px] rounded-xl bg-[#F5E9D4] border border-[#D9BF93] px-4 py-2.5 text-base font-semibold text-[#3A2817] inline-flex items-center justify-center gap-2 hover:bg-[#8B5E34] hover:text-[#FBF4E6] transition-colors cursor-pointer"
                 >
                   {uploading ? (
                     <Loader2 className="h-5 w-5 animate-spin" />
@@ -484,7 +484,7 @@ export function SectionEndControls({ tab, sectionKey }) {
                 <button
                   type="button"
                   onClick={handleAddText}
-                  className="min-h-[52px] rounded-xl bg-[rgba(227,182,91,0.12)] border border-[rgba(227,182,91,0.45)] px-4 py-2.5 text-base font-semibold text-[#F6DFA4] inline-flex items-center justify-center gap-2 hover:bg-[#E3B65B] hover:text-[#1B120C] transition-colors cursor-pointer"
+                  className="min-h-[52px] rounded-xl bg-[#F5E9D4] border border-[#D9BF93] px-4 py-2.5 text-base font-semibold text-[#3A2817] inline-flex items-center justify-center gap-2 hover:bg-[#8B5E34] hover:text-[#FBF4E6] transition-colors cursor-pointer"
                 >
                   <Type className="h-5 w-5" />
                   <span>{isHi ? 'टेक्स्ट' : 'Text'}</span>
@@ -493,7 +493,7 @@ export function SectionEndControls({ tab, sectionKey }) {
                 <button
                   type="button"
                   onClick={handleAddIconCard}
-                  className="min-h-[52px] rounded-xl bg-[rgba(227,182,91,0.12)] border border-[rgba(227,182,91,0.45)] px-4 py-2.5 text-base font-semibold text-[#F6DFA4] inline-flex items-center justify-center gap-2 hover:bg-[#E3B65B] hover:text-[#1B120C] transition-colors cursor-pointer"
+                  className="min-h-[52px] rounded-xl bg-[#F5E9D4] border border-[#D9BF93] px-4 py-2.5 text-base font-semibold text-[#3A2817] inline-flex items-center justify-center gap-2 hover:bg-[#8B5E34] hover:text-[#FBF4E6] transition-colors cursor-pointer"
                 >
                   <Sparkles className="h-5 w-5" />
                   <span>{isHi ? 'आइकन कार्ड' : 'Icon card'}</span>

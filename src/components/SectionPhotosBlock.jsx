@@ -26,7 +26,7 @@ export default function SectionPhotosBlock({ tab, heading }) {
   return (
     <section className="space-y-3">
       {heading && (
-        <h2 className="text-lg sm:text-xl font-semibold text-[#F5EBDD]">{heading}</h2>
+        <h2 className="text-lg sm:text-xl font-semibold text-[#3A2817]">{heading}</h2>
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {placed.map((photo) => {
@@ -70,12 +70,12 @@ export default function SectionPhotosBlock({ tab, heading }) {
               }}
               className={`space-y-1.5 ${sizeClass} ${
                 isEditingActive
-                  ? 'border-2 border-dotted border-[#E3B65B]/60 rounded-2xl p-1.5 hover:border-[#F6DFA4] cursor-pointer'
+                  ? 'border-2 border-dotted border-[#8B5E34]/55 rounded-2xl p-1.5 hover:border-[#8B5E34] cursor-pointer'
                   : ''
               }`}
             >
               <div
-                className={`relative overflow-hidden border border-[rgba(227,182,91,0.35)] bg-[#241810] ${
+                className={`relative overflow-hidden border border-[#D9BF93] bg-[#FBF4E6] ${
                   shape === 'circle' ? 'aspect-square rounded-full' : `aspect-[4/3] ${shapeClass}`
                 }`}
               >
@@ -94,7 +94,7 @@ export default function SectionPhotosBlock({ tab, heading }) {
                   label="Edit caption"
                   onSave={(val) => updateExtra(photo.id, { caption: val })}
                 >
-                  <p className="text-xs font-medium text-[#F5EBDD] leading-snug">
+                  <p className="text-xs font-medium text-[#3A2817] leading-snug">
                     {photo.caption || 'Add caption'}
                   </p>
                 </InlineEditField>

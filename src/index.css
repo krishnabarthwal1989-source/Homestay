@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #1B120C;
-  --color-surface: #2B1C12;
-  --color-gold: #E3B65B;
-  --color-gold-light: #F6DFA4;
-  --color-ink: #F5EBDD;
-  --color-ink-muted: #D8C7B1;
-  --color-hairline: rgba(227, 182, 91, 0.35);
+  --color-canvas: #F1E4CD;
+  --color-surface: #FBF4E6;
+  --color-brown: #8B5E34;
+  --color-gold: #E2B84D;
+  --color-ink: #3A2817;
+  --color-ink-muted: #6B5136;
+  --color-hairline: #D9BF93;
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
   html {
-    background-color: #1B120C;
-    color: #F5EBDD;
-    color-scheme: dark;
+    background-color: #F1E4CD;
+    color: #3A2817;
+    color-scheme: light;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
@@ -24,8 +24,8 @@
   body {
     margin: 0;
     min-height: 100dvh;
-    background-color: #1B120C;
-    color: #F5EBDD;
+    background-color: #F1E4CD;
+    color: #3A2817;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
@@ -43,52 +43,52 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Slow, soft royal glow blob drift (transform & opacity only — lightweight for older phones) */
+/* Slow, very soft light glow blob drift (opacity 0.35-0.5, 30-40s, transform & opacity only) */
 @keyframes hjh-blob-gold {
   0%, 100% {
     transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.22;
+    opacity: 0.4;
   }
   50% {
-    transform: translate3d(5vw, 4vh, 0) scale(1.08);
-    opacity: 0.28;
+    transform: translate3d(5vw, 4vh, 0) scale(1.07);
+    opacity: 0.49;
   }
 }
 
-@keyframes hjh-blob-amber {
+@keyframes hjh-blob-peach {
   0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1.04);
-    opacity: 0.2;
+    transform: translate3d(0, 0, 0) scale(1.03);
+    opacity: 0.38;
   }
   50% {
     transform: translate3d(-6vw, 5vh, 0) scale(0.96);
-    opacity: 0.26;
+    opacity: 0.47;
   }
 }
 
-@keyframes hjh-blob-copper {
+@keyframes hjh-blob-caramel {
   0%, 100% {
     transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.22;
+    opacity: 0.42;
   }
   50% {
-    transform: translate3d(4vw, -5vh, 0) scale(1.07);
-    opacity: 0.17;
+    transform: translate3d(4vw, -5vh, 0) scale(1.06);
+    opacity: 0.36;
   }
 }
 
 .hjh-blob-1 {
-  animation: hjh-blob-gold 28s ease-in-out infinite;
+  animation: hjh-blob-gold 32s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
 .hjh-blob-2 {
-  animation: hjh-blob-amber 34s ease-in-out infinite;
+  animation: hjh-blob-peach 36s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
 .hjh-blob-3 {
-  animation: hjh-blob-copper 39s ease-in-out infinite;
+  animation: hjh-blob-caramel 40s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
@@ -97,5 +97,6 @@
   .hjh-blob-2,
   .hjh-blob-3 {
     animation: none;
+    opacity: 0.4;
   }
 }

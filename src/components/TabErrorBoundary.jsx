@@ -41,23 +41,23 @@ export default class TabErrorBoundary extends Component {
       return (
         <div
           role="alert"
-          className="rounded-2xl border border-[rgba(227,182,91,0.35)] bg-[rgba(43,28,18,0.8)] backdrop-blur-[12px] p-6 text-center space-y-4 shadow-lg"
+          className="rounded-2xl border border-[#D9BF93] bg-[#FBF4E6] p-6 text-center space-y-4 shadow-[0_6px_22px_rgba(58,40,23,0.08)]"
         >
-          <div className="mx-auto h-11 w-11 rounded-2xl bg-[rgba(227,182,91,0.14)] border border-[rgba(227,182,91,0.35)] text-[#F6DFA4] flex items-center justify-center">
+          <div className="mx-auto h-11 w-11 rounded-2xl bg-[#F4E5C8] border border-[#D9BF93] text-[#8B5E34] flex items-center justify-center">
             <AlertCircle className="h-5 w-5" />
           </div>
           <div className="space-y-1">
-            <h2 className="text-lg font-semibold text-[#F5EBDD]">
+            <h2 className="text-lg font-semibold text-[#3A2817]">
               Unable to load {this.props.tabName || 'this section'} right now
             </h2>
-            <p className="text-sm text-[#D8C7B1] max-w-md mx-auto leading-relaxed">
+            <p className="text-sm text-[#6B5136] max-w-md mx-auto leading-relaxed">
               The rest of Harish Ji Homestay is working normally. Tap Retry to reload this view.
             </p>
           </div>
           <button
             type="button"
             onClick={this.handleRetry}
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#E3B65B] px-5 py-2 text-sm font-semibold text-[#1B120C] hover:bg-[#F6DFA4] transition-colors cursor-pointer"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#8B5E34] px-5 py-2 text-sm font-semibold text-[#FBF4E6] hover:bg-[#734C28] transition-colors cursor-pointer"
           >
             <RefreshCw className="h-4 w-4" />
             <span>Retry</span>

@@ -74,7 +74,7 @@ export default function PhotoSlot({ slot, label, tab = 'explore', sectionKey = '
       onClick={handleTapPhoto}
       className={`space-y-1.5 ${sizeClass} ${
         isEditingActive
-          ? 'border-2 border-dotted border-[#E3B65B]/60 rounded-2xl p-1.5 hover:border-[#F6DFA4] transition-colors cursor-pointer'
+          ? 'border-2 border-dotted border-[#8B5E34]/55 rounded-2xl p-1.5 hover:border-[#8B5E34] transition-colors cursor-pointer'
           : ''
       }`}
     >
@@ -82,10 +82,8 @@ export default function PhotoSlot({ slot, label, tab = 'explore', sectionKey = '
         className={`relative overflow-hidden border ${
           shape === 'circle' ? 'aspect-square rounded-full' : `aspect-[4/3] ${shapeClass}`
         } ${
-          src
-            ? 'border-[rgba(227,182,91,0.35)]'
-            : 'border-dashed border-[rgba(227,182,91,0.4)]'
-        } bg-[rgba(43,28,18,0.72)]`}
+          src ? 'border-[#D9BF93]' : 'border-dashed border-[#D9BF93]'
+        } bg-[#FBF4E6]`}
       >
         {src ? (
           <img
@@ -95,15 +93,15 @@ export default function PhotoSlot({ slot, label, tab = 'explore', sectionKey = '
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-2 p-3 text-center text-sm text-[#D8C7B1]">
-            <ImageIcon className="h-5 w-5 text-[#E3B65B]/75" />
+          <div className="flex h-full flex-col items-center justify-center gap-2 p-3 text-center text-sm text-[#6B5136]">
+            <ImageIcon className="h-5 w-5 text-[#8B5E34]/75" />
             <span>{placeholderText}</span>
           </div>
         )}
 
         {isBusy && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#1B120C]/80">
-            <Loader2 className="h-5 w-5 animate-spin text-[#E3B65B]" />
+          <div className="absolute inset-0 flex items-center justify-center bg-[#FBF4E6]/85">
+            <Loader2 className="h-5 w-5 animate-spin text-[#8B5E34]" />
           </div>
         )}
       </div>
@@ -115,7 +113,7 @@ export default function PhotoSlot({ slot, label, tab = 'explore', sectionKey = '
           label="Edit photo caption"
           onSave={(val) => updatePhotoMeta(slot, { caption: val })}
         >
-          <p className="text-xs font-medium text-[#F5EBDD] leading-snug">
+          <p className="text-xs font-medium text-[#3A2817] leading-snug">
             {meta.caption || (isHi ? 'कैप्शन लिखें' : 'Add caption')}
           </p>
         </InlineEditField>

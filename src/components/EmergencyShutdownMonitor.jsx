@@ -168,23 +168,23 @@ export default function EmergencyShutdownMonitor() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="emergency-shutdown-title"
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#3A2817]/40 backdrop-blur-xs p-4"
     >
-      <div className="w-full max-w-md rounded-2xl border border-red-400/40 bg-[#241810] p-5 sm:p-6 shadow-2xl space-y-4">
+      <div className="w-full max-w-md rounded-2xl border border-[#D9BF93] bg-[#FBF4E6] p-5 sm:p-6 shadow-2xl space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="h-10 w-10 rounded-xl bg-red-950/70 border border-red-400/35 text-red-300 flex items-center justify-center shrink-0">
+            <span className="h-10 w-10 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center justify-center shrink-0">
               <ShieldAlert className="h-5 w-5" />
             </span>
             <div>
               <h2
                 id="emergency-shutdown-title"
-                className="text-base sm:text-lg font-semibold text-[#F5EBDD]"
+                className="text-base sm:text-lg font-semibold text-[#3A2817]"
               >
                 Are you sure you want to turn off Owner Mode?
               </h2>
               {triggerCommand && (
-                <p className="text-xs text-[#D8C7B1] mt-0.5">
+                <p className="text-xs text-[#6B5136] mt-0.5">
                   Command recognised: “{triggerCommand}”
                 </p>
               )}
@@ -195,15 +195,15 @@ export default function EmergencyShutdownMonitor() {
             type="button"
             onClick={handleClose}
             aria-label="Cancel shutdown"
-            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-xl text-[#D8C7B1] hover:bg-[rgba(227,182,91,0.12)] cursor-pointer"
+            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-xl text-[#6B5136] hover:bg-[#F1E4CD] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {hasUnsavedChanges && (
-          <div className="rounded-xl border border-[rgba(227,182,91,0.45)] bg-[rgba(227,182,91,0.14)] px-3.5 py-2.5 text-xs text-[#F6DFA4] flex items-start gap-2">
-            <AlertTriangle className="h-4 w-4 text-[#E3B65B] shrink-0 mt-0.5" />
+          <div className="rounded-xl border border-[#E2B84D] bg-[#F7EAD2] px-3.5 py-2.5 text-xs text-[#3A2817] flex items-start gap-2">
+            <AlertTriangle className="h-4 w-4 text-[#8B5E34] shrink-0 mt-0.5" />
             <span>
               Warning: You have unpublished draft changes. Proceeding will discard unpublished
               changes and return immediately to Visitor Mode.
@@ -213,7 +213,7 @@ export default function EmergencyShutdownMonitor() {
 
         <form onSubmit={handleVerifyAndShutdown} className="space-y-3.5">
           <label className="block space-y-1.5">
-            <span className="block text-xs font-medium text-[#F5EBDD]">
+            <span className="block text-xs font-medium text-[#3A2817]">
               Enter Owner Firebase Password to confirm shutdown
             </span>
             <input
@@ -227,18 +227,18 @@ export default function EmergencyShutdownMonitor() {
                 setErrorMsg('');
               }}
               placeholder="Owner Firebase password"
-              className="w-full min-h-[44px] rounded-xl border border-[rgba(227,182,91,0.35)] bg-[#1B120C] px-3.5 py-2 text-sm text-[#F5EBDD] placeholder:text-[#D8C7B1]/55 focus:border-[#E3B65B] focus:outline-none"
+              className="w-full min-h-[44px] rounded-xl border border-[#D9BF93] bg-[#FBF4E6] px-3.5 py-2 text-sm text-[#3A2817] placeholder:text-[#6B5136]/60 focus:border-[#8B5E34] focus:outline-none"
             />
           </label>
 
-          {errorMsg && <p className="text-xs font-medium text-[#FCA5A5]">{errorMsg}</p>}
+          {errorMsg && <p className="text-xs font-medium text-red-700">{errorMsg}</p>}
 
           <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
             <button
               type="button"
               disabled={verifying}
               onClick={handleClose}
-              className="min-h-[42px] px-4 py-2 rounded-xl border border-[rgba(227,182,91,0.45)] bg-transparent text-xs font-medium text-[#F6DFA4] hover:bg-[rgba(227,182,91,0.12)] cursor-pointer"
+              className="min-h-[42px] px-4 py-2 rounded-xl border border-[#D9BF93] bg-[#F5E9D4] text-xs font-medium text-[#3A2817] hover:bg-[#EFE0C4] cursor-pointer"
             >
               Keep Owner Mode
             </button>

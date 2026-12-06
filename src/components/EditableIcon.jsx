@@ -8,8 +8,8 @@ import {
 /**
  * Clean icon renderer respecting any saved iconStyles without opening old complex sidebars.
  */
-const LEGACY_PINE_COLORS = new Set(['#1e4620', '#163618', '#1f2937', '#2f5e32']);
-const LEGACY_LIGHT_BGS = new Set(['#edf3ed', '#faf9f6', '#ffffff', '#e6e3dc']);
+const LEGACY_FG_COLORS = new Set(['#1e4620', '#163618', '#1f2937', '#2f5e32', '#f6dfa4', '#e3b65b']);
+const LEGACY_BG_COLORS = new Set(['#edf3ed', '#faf9f6', '#ffffff', '#e6e3dc', 'rgba(227,182,91,0.14)']);
 
 export default function EditableIcon({
   id,
@@ -18,8 +18,8 @@ export default function EditableIcon({
   defaultBoxWidth = 40,
   defaultBoxHeight = 40,
   defaultShape = 'rounded',
-  defaultColor = '#F6DFA4',
-  defaultBg = 'rgba(227,182,91,0.14)',
+  defaultColor = '#8B5E34',
+  defaultBg = '#F4E5C8',
   className = '',
 }) {
   const { content } = useSite();
@@ -34,12 +34,10 @@ export default function EditableIcon({
   const borderRadius = resolveShapeRadius(shape, custom.borderRadius);
 
   const rawColor = custom.color || defaultColor;
-  const color = LEGACY_PINE_COLORS.has(String(rawColor).toLowerCase()) ? '#F6DFA4' : rawColor;
+  const color = LEGACY_FG_COLORS.has(String(rawColor).toLowerCase()) ? '#8B5E34' : rawColor;
 
   const rawBg = custom.bgColor ?? defaultBg;
-  const bgColor = LEGACY_LIGHT_BGS.has(String(rawBg).toLowerCase())
-    ? 'rgba(227,182,91,0.14)'
-    : rawBg;
+  const bgColor = LEGACY_BG_COLORS.has(String(rawBg).toLowerCase()) ? '#F4E5C8' : rawBg;
 
   return (
     <span
@@ -50,7 +48,7 @@ export default function EditableIcon({
         backgroundColor: bgColor,
         color,
       }}
-      className={`inline-flex items-center justify-center shrink-0 border border-[rgba(227,182,91,0.28)] ${className}`}
+      className={`inline-flex items-center justify-center shrink-0 border border-[#D9BF93] ${className}`}
       aria-hidden="true"
     >
       <IconComp size={size} strokeWidth={2} />

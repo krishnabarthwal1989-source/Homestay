@@ -35,11 +35,11 @@ export default function CareTab() {
           label="Edit Care heading"
           onSave={(val) => updateUiCopy('careHeading', val)}
         >
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#F5EBDD]">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#3A2817]">
             {ui.careHeading || t.tabHeadings.care}
           </h1>
         </InlineEditField>
-        <p className="text-sm text-[#D8C7B1]">
+        <p className="text-sm text-[#6B5136]">
           {content.name} · {t.labels.hostedBy} {content.host}
         </p>
       </section>
@@ -79,7 +79,7 @@ export default function CareTab() {
                       onSave={(val) => handleRuleEdit(idx, val)}
                       className="w-full"
                     >
-                      <p className="text-sm sm:text-[15px] font-medium text-[#F5EBDD] leading-relaxed">
+                      <p className="text-sm sm:text-[15px] font-medium text-[#3A2817] leading-relaxed">
                         {rule}
                       </p>
                     </InlineEditField>

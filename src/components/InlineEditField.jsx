@@ -91,7 +91,7 @@ export default function InlineEditField({
             aria-label={label}
             value={draftVal}
             onChange={(e) => setDraftVal(e.target.value)}
-            className="w-full rounded-xl border-2 border-[#E3B65B] bg-[#1B120C] px-3.5 py-2.5 text-base text-[#F5EBDD] placeholder:text-[#D8C7B1]/55 focus:outline-none focus:ring-2 focus:ring-[#E3B65B]/45"
+            className="w-full rounded-xl border-2 border-[#8B5E34] bg-[#FBF4E6] px-3.5 py-2.5 text-base text-[#3A2817] placeholder:text-[#6B5136]/60 focus:outline-none focus:ring-2 focus:ring-[#E2B84D]/50"
           />
         ) : (
           <input
@@ -109,14 +109,14 @@ export default function InlineEditField({
                 handleCancel();
               }
             }}
-            className="w-full min-h-[48px] rounded-xl border-2 border-[#E3B65B] bg-[#1B120C] px-3.5 py-2 text-base text-[#F5EBDD] placeholder:text-[#D8C7B1]/55 focus:outline-none focus:ring-2 focus:ring-[#E3B65B]/45"
+            className="w-full min-h-[48px] rounded-xl border-2 border-[#8B5E34] bg-[#FBF4E6] px-3.5 py-2 text-base text-[#3A2817] placeholder:text-[#6B5136]/60 focus:outline-none focus:ring-2 focus:ring-[#E2B84D]/50"
           />
         )}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleSave}
-            className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#E3B65B] px-5 py-2 text-base font-semibold text-[#1B120C] hover:bg-[#F6DFA4] cursor-pointer"
+            className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#8B5E34] px-5 py-2 text-base font-semibold text-[#FBF4E6] hover:bg-[#734C28] cursor-pointer"
           >
             <Check className="h-5 w-5" />
             <span>{isHi ? 'सहेजें' : 'Save'}</span>
@@ -124,7 +124,7 @@ export default function InlineEditField({
           <button
             type="button"
             onClick={handleCancel}
-            className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(227,182,91,0.55)] bg-transparent px-5 py-2 text-base font-medium text-[#F6DFA4] hover:bg-[rgba(227,182,91,0.14)] cursor-pointer"
+            className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D9BF93] bg-[#FBF4E6] px-5 py-2 text-base font-medium text-[#3A2817] hover:bg-[#F1E4CD] cursor-pointer"
           >
             <X className="h-5 w-5" />
             <span>{isHi ? 'रद्द करें' : 'Cancel'}</span>
@@ -133,7 +133,7 @@ export default function InlineEditField({
             <button
               type="button"
               onClick={handleDelete}
-              className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-400/50 bg-red-950/60 px-4 py-2 text-base font-medium text-red-200 hover:bg-red-700 hover:text-white cursor-pointer"
+              className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-300 bg-red-50 px-4 py-2 text-base font-medium text-red-800 hover:bg-red-700 hover:text-white cursor-pointer"
             >
               <Trash2 className="h-5 w-5" />
               <span>{isHi ? 'हटाएँ' : 'Delete'}</span>
@@ -157,7 +157,7 @@ export default function InlineEditField({
           startEditing(e);
         }
       }}
-      className={`inline-block max-w-full rounded-lg border border-dotted border-[#E3B65B]/65 px-1.5 py-0.5 -mx-1.5 -my-0.5 hover:bg-[rgba(227,182,91,0.14)] transition-colors cursor-text ${className}`}
+      className={`inline-block max-w-full rounded-lg border border-dotted border-[#8B5E34]/60 px-1.5 py-0.5 -mx-1.5 -my-0.5 hover:bg-[#E2B84D]/20 transition-colors cursor-text ${className}`}
     >
       {children}
     </span>

@@ -40,14 +40,14 @@ function HomestayShell() {
 
   if (!hasSeenQuiz) {
     return (
-      <div className="relative min-h-dvh text-[#F5EBDD]">
+      <div className="relative min-h-dvh text-[#3A2817]">
         <HimalayanBackdrop />
         <WelcomeQuiz onComplete={() => setHasSeenQuiz(true)} />
         {toast && (
           <div
             role="status"
             aria-live="polite"
-            className="fixed top-4 right-4 z-[80] rounded-xl bg-[#E3B65B] text-[#1B120C] px-4 py-2.5 text-sm font-semibold shadow-lg"
+            className="fixed top-4 right-4 z-[80] rounded-xl bg-[#8B5E34] text-[#FBF4E6] px-4 py-2.5 text-sm font-semibold shadow-lg border border-[#E2B84D]/60"
           >
             {toast}
           </div>
@@ -80,7 +80,7 @@ function HomestayShell() {
   const memorialText = typeof content?.memorialFooter === 'string' ? content.memorialFooter.trim() : '';
 
   return (
-    <div className="relative min-h-dvh bg-transparent text-[#F5EBDD]">
+    <div className="relative min-h-dvh bg-transparent text-[#3A2817]">
       <HimalayanBackdrop />
       <Navbar activeTab={activeTab} onTabChange={setActiveTab} />
 
@@ -95,7 +95,7 @@ function HomestayShell() {
         </TabErrorBoundary>
 
         {memorialText && (
-          <footer className="mt-10 pt-5 border-t border-[rgba(227,182,91,0.2)] text-center">
+          <footer className="mt-10 pt-5 border-t border-[#D9BF93] text-center">
             <InlineEditField
               value={content.memorialFooter}
               allowEmpty
@@ -104,7 +104,7 @@ function HomestayShell() {
               onDelete={() => updateLocalized((target) => ({ ...target, memorialFooter: '' }))}
               className="justify-center"
             >
-              <p className="text-xs sm:text-sm text-[#D8C7B1]/80 tracking-wide">
+              <p className="text-xs sm:text-sm text-[#6B5136] tracking-wide">
                 {content.memorialFooter}
               </p>
             </InlineEditField>
@@ -120,7 +120,7 @@ function HomestayShell() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-16 md:top-20 right-4 z-[80] rounded-xl bg-[#E3B65B] text-[#1B120C] px-4 py-2.5 text-sm font-semibold shadow-lg"
+          className="fixed top-16 md:top-20 right-4 z-[80] rounded-xl bg-[#8B5E34] text-[#FBF4E6] px-4 py-2.5 text-sm font-semibold shadow-lg border border-[#E2B84D]/60"
         >
           {toast}
         </div>
