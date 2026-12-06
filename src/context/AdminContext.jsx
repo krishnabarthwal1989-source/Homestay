@@ -107,25 +107,21 @@ export function AdminProvider({ children }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [ownerUid, setOwnerUid] = useState(null);
   const [user, setUser] = useState(null);
-  const [panelOpen, setPanelOpen] = useState(false);
-  const [panelTab, setPanelTab] = useState('photos');
   const [error, setError] = useState('');
 
-  // Three explicit modes: 'visitor' | 'editor' | 'preview'
-  // Visitors (!isAdmin) are ALWAYS locked to 'visitor'.
-  const [editorModeState, setEditorModeState] = useState('visitor');
-  const [previewDevice, setPreviewDevice] = useState('desktop'); // 'desktop' | 'mobile'
+  // Simple Owner Mode: after unlock, Edit mode starts OFF (shows 1 small round pencil button).
+  // Tap pencil -> Edit mode ON (shows big "Done" button). Tap Done -> Edit mode OFF.
+  const [editorModeState, setEditorModeState] = useState('visitor'); // 'visitor' | 'editor'
+
+  // Single simple action bottom sheet for tapped photo or card
+  const [activeSheetItem, setActiveSheetItem] = useState(null);
+
+  // Single-item clipboard for Cut / Copy / Paste between sections
+  const [clipboardItem, setClipboardItem] = useState(null);
+
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
-
-  // Visual layout & icon/photo selection states
-  const [layoutEditMode, setLayoutEditMode] = useState(false);
-  const [selectedElementId, setSelectedElementId] = useState(null);
-  const [selectedIconId, setSelectedIconId] = useState(null);
-  const [selectedPhotoKey, setSelectedPhotoKey] = useState(null);
-  const [snapGrid, setSnapGrid] = useState(8);
-  const [guides, setGuides] = useState({ x: null, y: null });
 
   const [photos, setPhotos] = useState(() => normalizePhotoMap(load('photos', {})));
   const [extra, setExtra] = useState(() => normalizeExtra(load('extra', [])));
@@ -143,65 +139,47 @@ export function AdminProvider({ children }) {
 
   const editorMode = isAdmin ? editorModeState : 'visitor';
   const isEditingActive = Boolean(isAdmin && editorMode === 'editor');
-  const activeDevice = isAdmin ? previewDevice : isMobileViewport ? 'mobile' : 'desktop';
+  const activeDevice = isMobileViewport ? 'mobile' : 'desktop';
 
   const setEditorMode = useCallback(
     (nextMode) => {
       if (!isAdmin) return;
-      if (nextMode === 'visitor') {
-        setEditorModeState('visitor');
-        setLayoutEditMode(false);
-        setSelectedElementId(null);
-        setSelectedIconId(null);
-        setPanelOpen(false);
-        return;
-      }
-      if (nextMode === 'preview') {
-        setEditorModeState('preview');
-        setLayoutEditMode(false);
-        setSelectedElementId(null);
-        setSelectedIconId(null);
-        setPanelOpen(false);
-        return;
-      }
       if (nextMode === 'editor') {
         setEditorModeState('editor');
+      } else {
+        setEditorModeState('visitor');
+        setActiveSheetItem(null);
       }
     },
     [isAdmin]
   );
 
-  const openPanel = useCallback(
-    (tab = 'photos') => {
-      if (!isAdmin) return;
-      setEditorModeState('editor');
-      setPanelTab(tab);
-      setPanelOpen(true);
+  const toggleEditMode = useCallback(() => {
+    if (!isAdmin) return;
+    setEditorModeState((prev) => {
+      if (prev === 'editor') {
+        setActiveSheetItem(null);
+        return 'visitor';
+      }
+      return 'editor';
+    });
+  }, [isAdmin]);
+
+  const openActionSheet = useCallback(
+    (item) => {
+      if (!isAdmin || editorModeState !== 'editor') return;
+      setActiveSheetItem(item);
     },
-    [isAdmin]
+    [isAdmin, editorModeState]
   );
 
-  const openIconCustomizer = useCallback(
-    (iconId) => {
-      if (!isAdmin) return;
-      setSelectedIconId(iconId);
-      setEditorModeState('editor');
-      setPanelTab('icons');
-      setPanelOpen(true);
-    },
-    [isAdmin]
-  );
+  const closeActionSheet = useCallback(() => {
+    setActiveSheetItem(null);
+  }, []);
 
-  const openPhotoCustomizer = useCallback(
-    (photoKey) => {
-      if (!isAdmin) return;
-      setSelectedPhotoKey(photoKey);
-      setEditorModeState('editor');
-      setPanelTab('photos');
-      setPanelOpen(true);
-    },
-    [isAdmin]
-  );
+  const clearClipboard = useCallback(() => {
+    setClipboardItem(null);
+  }, []);
 
   useEffect(() => {
     if (!auth) return undefined;
@@ -210,15 +188,13 @@ export function AdminProvider({ children }) {
       if (firebaseUser?.emailVerified && isAllowedOwnerEmail(firebaseUser.email)) {
         setOwnerUid(firebaseUser.uid);
         setIsAdmin(true);
-        setEditorModeState((prev) => (prev === 'visitor' ? 'editor' : prev));
       } else if (!firebaseUser) {
         setOwnerUid((prev) => {
           if (prev === 'local-owner') return prev;
           setIsAdmin(false);
           setEditorModeState('visitor');
-          setLayoutEditMode(false);
-          setSelectedElementId(null);
-          setSelectedIconId(null);
+          setActiveSheetItem(null);
+          setClipboardItem(null);
           return null;
         });
       }
@@ -256,7 +232,7 @@ export function AdminProvider({ children }) {
       }
       setOwnerUid(signedInUser.uid);
       setIsAdmin(true);
-      setEditorModeState('editor');
+      setEditorModeState('visitor');
       return true;
     } catch (err) {
       setError(
@@ -277,7 +253,7 @@ export function AdminProvider({ children }) {
         const credential = await signInWithEmailAndPassword(auth, OWNER_EMAIL, pass);
         setOwnerUid(credential.user.uid);
         setIsAdmin(true);
-        setEditorModeState('editor');
+        setEditorModeState('visitor');
         return true;
       } catch {
         // Fall through to local SHA-256 passcode check
@@ -288,7 +264,7 @@ export function AdminProvider({ children }) {
     if (!valid) return false;
     setOwnerUid('local-owner');
     setIsAdmin(true);
-    setEditorModeState('editor');
+    setEditorModeState('visitor');
     return true;
   }, []);
 
@@ -296,12 +272,8 @@ export function AdminProvider({ children }) {
     setIsAdmin(false);
     setOwnerUid(null);
     setEditorModeState('visitor');
-    setPreviewDevice('desktop');
-    setLayoutEditMode(false);
-    setSelectedElementId(null);
-    setSelectedIconId(null);
-    setSelectedPhotoKey(null);
-    setPanelOpen(false);
+    setActiveSheetItem(null);
+    setClipboardItem(null);
     setError('');
     if (auth?.currentUser) {
       try {
@@ -583,7 +555,6 @@ export function AdminProvider({ children }) {
     [isAdmin, syncFieldToFirestore]
   );
 
-  // Sync incoming Firestore photos / extraPhotos / customFeatures into AdminContext for visitors too
   const hydrateFromLiveContent = useCallback((liveData) => {
     if (!liveData || typeof liveData !== 'object') return;
     if (liveData.photos && typeof liveData.photos === 'object' && Object.keys(liveData.photos).length > 0) {
@@ -611,30 +582,16 @@ export function AdminProvider({ children }) {
       user,
       editorMode,
       setEditorMode,
+      toggleEditMode,
       isEditingActive,
-      previewDevice,
-      setPreviewDevice,
       activeDevice,
       isMobileViewport,
-      panelOpen,
-      setPanelOpen,
-      panelTab,
-      setPanelTab,
-      openPanel,
-      openIconCustomizer,
-      openPhotoCustomizer,
-      layoutEditMode,
-      setLayoutEditMode,
-      selectedElementId,
-      setSelectedElementId,
-      selectedIconId,
-      setSelectedIconId,
-      selectedPhotoKey,
-      setSelectedPhotoKey,
-      snapGrid,
-      setSnapGrid,
-      guides,
-      setGuides,
+      activeSheetItem,
+      openActionSheet,
+      closeActionSheet,
+      clipboardItem,
+      setClipboardItem,
+      clearClipboard,
       error,
       login,
       loginWithGoogle,
@@ -663,21 +620,15 @@ export function AdminProvider({ children }) {
       user,
       editorMode,
       setEditorMode,
+      toggleEditMode,
       isEditingActive,
-      previewDevice,
       activeDevice,
       isMobileViewport,
-      panelOpen,
-      panelTab,
-      openPanel,
-      openIconCustomizer,
-      openPhotoCustomizer,
-      layoutEditMode,
-      selectedElementId,
-      selectedIconId,
-      selectedPhotoKey,
-      snapGrid,
-      guides,
+      activeSheetItem,
+      openActionSheet,
+      closeActionSheet,
+      clipboardItem,
+      clearClipboard,
       error,
       login,
       loginWithGoogle,

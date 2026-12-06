@@ -6,7 +6,8 @@
 export const homestayConfig = {
   name: 'Harish Ji Homestay',
   address: 'Pauri Garhwal (Silogi Market 3 km)',
-  host: 'Harish Ji',
+  host: 'Anup Barthwal',
+  memorialFooter: 'In loving memory of Harish Barthwal',
   phones: [
     'Owner Primary Phone (Set in homestayConfig.js)',
     'Owner Secondary Phone (Set in homestayConfig.js)',
@@ -111,7 +112,7 @@ export const homestayConfig = {
     upstairsShopTitle: 'Upstairs Shop',
     careHeading: 'House Rules & Guest Care',
     questionsHeading: 'Quick Facts & Layout',
-    askHostHeading: 'Ask Harish Ji',
+    askHostHeading: 'Ask Anup Barthwal',
     propertyFactsHeading: 'Property Facts',
     sendQuestionBtn: 'Send Question',
     bookHeading: 'Direct Host Contact',

@@ -1,29 +1,33 @@
 import { useState } from 'react';
-import { Pencil, Check, X, ArrowUp, ArrowDown, Copy, Trash2 } from 'lucide-react';
+import { Check, X, Trash2 } from 'lucide-react';
 import { useSite } from '../context/SiteContext.jsx';
 
 /**
- * Owner-only inline editor trigger & mini form.
- * Renders ONLY children when isAdmin is false (visitors never see edit icons).
+ * Simple elderly-friendly inline editor (Royal Dark theme).
+ * - Visitors (!isEditingActive): renders children cleanly with zero markup or outline.
+ * - Edit mode ON: wraps text with a light gold dotted outline. Tap ANYWHERE on the text to type.
+ * - Large (>= 48px) gold Save, gold-outlined Cancel, and optional Delete buttons; auto-saves to Firebase.
  */
 export default function InlineEditField({
   value,
   onSave,
+  onDelete,
   type = 'text',
   multiline = false,
-  label = 'Edit field',
+  label = 'Edit text',
   children,
   className = '',
-  buttonClassName = '',
   allowEmpty = false,
 }) {
-  const { isEditingActive } = useSite();
+  const { isEditingActive, language } = useSite();
   const [editing, setEditing] = useState(false);
   const [draftVal, setDraftVal] = useState(String(value ?? ''));
 
   if (!isEditingActive) {
     return <>{children}</>;
   }
+
+  const isHi = language === 'hi';
 
   const startEditing = (e) => {
     e.preventDefault();
@@ -60,11 +64,25 @@ export default function InlineEditField({
     setEditing(false);
   };
 
+  const handleDelete = (e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (onDelete) {
+      onDelete();
+    } else if (allowEmpty) {
+      onSave('');
+    }
+    setEditing(false);
+  };
+
   if (editing) {
     return (
       <div
+        data-inline-editor-active="true"
         onClick={(e) => e.stopPropagation()}
-        className={`w-full space-y-2 ${className}`}
+        className={`w-full space-y-2.5 my-1 text-left ${className}`}
       >
         {multiline ? (
           <textarea
@@ -73,7 +91,7 @@ export default function InlineEditField({
             aria-label={label}
             value={draftVal}
             onChange={(e) => setDraftVal(e.target.value)}
-            className="w-full rounded-xl border border-[#1E4620] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1F2937] focus:outline-none"
+            className="w-full rounded-xl border-2 border-[#E3B65B] bg-[#1B120C] px-3.5 py-2.5 text-base text-[#F5EBDD] placeholder:text-[#D8C7B1]/55 focus:outline-none focus:ring-2 focus:ring-[#E3B65B]/45"
           />
         ) : (
           <input
@@ -91,110 +109,61 @@ export default function InlineEditField({
                 handleCancel();
               }
             }}
-            className="w-full min-h-[38px] rounded-xl border border-[#1E4620] bg-[#FFFFFF] px-3 py-1.5 text-sm text-[#1F2937] focus:outline-none"
+            className="w-full min-h-[48px] rounded-xl border-2 border-[#E3B65B] bg-[#1B120C] px-3.5 py-2 text-base text-[#F5EBDD] placeholder:text-[#D8C7B1]/55 focus:outline-none focus:ring-2 focus:ring-[#E3B65B]/45"
           />
         )}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleSave}
-            className="min-h-[34px] inline-flex items-center gap-1 rounded-lg bg-[#1E4620] px-3 py-1 text-xs font-medium text-white hover:bg-[#163618] cursor-pointer"
+            className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#E3B65B] px-5 py-2 text-base font-semibold text-[#1B120C] hover:bg-[#F6DFA4] cursor-pointer"
           >
-            <Check className="h-3.5 w-3.5" />
-            <span>Apply</span>
+            <Check className="h-5 w-5" />
+            <span>{isHi ? 'सहेजें' : 'Save'}</span>
           </button>
           <button
             type="button"
             onClick={handleCancel}
-            className="min-h-[34px] inline-flex items-center gap-1 rounded-lg border border-[#E6E3DC] bg-[#FFFFFF] px-3 py-1 text-xs font-medium text-[#52606D] hover:text-[#1F2937] cursor-pointer"
+            className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(227,182,91,0.55)] bg-transparent px-5 py-2 text-base font-medium text-[#F6DFA4] hover:bg-[rgba(227,182,91,0.14)] cursor-pointer"
           >
-            <X className="h-3.5 w-3.5" />
-            <span>Cancel</span>
+            <X className="h-5 w-5" />
+            <span>{isHi ? 'रद्द करें' : 'Cancel'}</span>
           </button>
+          {onDelete && (
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-400/50 bg-red-950/60 px-4 py-2 text-base font-medium text-red-200 hover:bg-red-700 hover:text-white cursor-pointer"
+            >
+              <Trash2 className="h-5 w-5" />
+              <span>{isHi ? 'हटाएँ' : 'Delete'}</span>
+            </button>
+          )}
         </div>
       </div>
     );
   }
 
   return (
-    <span className={`inline-flex items-center gap-1.5 max-w-full ${className}`}>
-      <span className="min-w-0 flex-1">{children}</span>
-      <button
-        type="button"
-        onClick={startEditing}
-        aria-label={label}
-        title={label}
-        className={`min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg border border-[#1E4620]/25 bg-[#EDF3ED] text-[#1E4620] hover:bg-[#1E4620] hover:text-white transition-colors shrink-0 cursor-pointer ${buttonClassName}`}
-      >
-        <Pencil className="h-3.5 w-3.5" />
-      </button>
+    <span
+      role="button"
+      tabIndex={0}
+      data-inline-edit="true"
+      aria-label={label}
+      title={isHi ? 'बदलने के लिए टैप करें' : 'Tap to edit text'}
+      onClick={startEditing}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          startEditing(e);
+        }
+      }}
+      className={`inline-block max-w-full rounded-lg border border-dotted border-[#E3B65B]/65 px-1.5 py-0.5 -mx-1.5 -my-0.5 hover:bg-[rgba(227,182,91,0.14)] transition-colors cursor-text ${className}`}
+    >
+      {children}
     </span>
   );
 }
 
-/**
- * Compact owner-only Move Up / Move Down / Duplicate / Delete buttons for list items.
- * Completely hidden when isAdmin is false.
- */
-export function ItemActionButtons({
-  onMoveUp,
-  onMoveDown,
-  onDuplicate,
-  onDelete,
-  disableUp = false,
-  disableDown = false,
-}) {
-  const { isEditingActive } = useSite();
-  if (!isEditingActive) return null;
-
-  return (
-    <div className="inline-flex items-center gap-1 shrink-0">
-      {onMoveUp && (
-        <button
-          type="button"
-          disabled={disableUp}
-          onClick={onMoveUp}
-          aria-label="Move up"
-          title="Move up"
-          className="min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg border border-[#E6E3DC] bg-[#FAF9F6] text-[#52606D] hover:border-[#1E4620]/40 hover:text-[#1E4620] disabled:opacity-35 cursor-pointer"
-        >
-          <ArrowUp className="h-3.5 w-3.5" />
-        </button>
-      )}
-      {onMoveDown && (
-        <button
-          type="button"
-          disabled={disableDown}
-          onClick={onMoveDown}
-          aria-label="Move down"
-          title="Move down"
-          className="min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg border border-[#E6E3DC] bg-[#FAF9F6] text-[#52606D] hover:border-[#1E4620]/40 hover:text-[#1E4620] disabled:opacity-35 cursor-pointer"
-        >
-          <ArrowDown className="h-3.5 w-3.5" />
-        </button>
-      )}
-      {onDuplicate && (
-        <button
-          type="button"
-          onClick={onDuplicate}
-          aria-label="Duplicate"
-          title="Duplicate"
-          className="min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg border border-[#E6E3DC] bg-[#FAF9F6] text-[#52606D] hover:border-[#1E4620]/40 hover:text-[#1E4620] cursor-pointer"
-        >
-          <Copy className="h-3.5 w-3.5" />
-        </button>
-      )}
-      {onDelete && (
-        <button
-          type="button"
-          onClick={onDelete}
-          aria-label="Delete"
-          title="Delete"
-          className="min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-700 hover:bg-red-600 hover:text-white cursor-pointer"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-        </button>
-      )}
-    </div>
-  );
+export function ItemActionButtons() {
+  return null;
 }

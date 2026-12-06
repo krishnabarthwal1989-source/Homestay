@@ -1,56 +1,19 @@
 import { useState } from 'react';
-import { Globe, MessageCircle, ChevronDown, ChevronUp, PawPrint, RotateCcw } from 'lucide-react';
+import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
 import { useSite } from '../context/SiteContext.jsx';
 import { LANGUAGES } from '../data/translations.js';
-
-const MASCOT_IMAGE = '/src/assets/images/pahadi_dog_mascot_1796551134732.jpg';
-
-export function MascotAvatar({ size = 'md' }) {
-  const [imgFailed, setImgFailed] = useState(false);
-
-  const dims =
-    size === 'lg'
-      ? 'h-20 w-20 sm:h-24 sm:w-24'
-      : size === 'sm'
-      ? 'h-11 w-11'
-      : 'h-14 w-14 sm:h-16 sm:w-16';
-
-  if (imgFailed) {
-    return (
-      <div
-        className={`${dims} shrink-0 rounded-2xl bg-[#EDF3ED] border border-[#1E4620]/20 flex items-center justify-center text-[#1E4620]`}
-        aria-hidden="true"
-      >
-        <PawPrint className="h-6 w-6" />
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className={`${dims} shrink-0 overflow-hidden rounded-2xl border border-[#E6E3DC] bg-[#FAF9F6]`}
-    >
-      <img
-        src={MASCOT_IMAGE}
-        alt="Sheru, the Pahadi mountain dog guide of Harish Ji Homestay"
-        referrerPolicy="no-referrer"
-        onError={() => setImgFailed(true)}
-        className="h-full w-full object-cover"
-      />
-    </div>
-  );
-}
+import AssistantAvatar from './AssistantAvatar.jsx';
+import InlineEditField from './InlineEditField.jsx';
 
 export function LanguageSwitcher({ compact = false }) {
   const { language, setLanguage } = useSite();
 
   return (
     <div
-      className="inline-flex items-center gap-1 rounded-xl bg-[#FAF9F6] border border-[#E6E3DC] p-1"
+      className="inline-flex items-center gap-1 rounded-xl bg-[rgba(43,28,18,0.8)] border border-[rgba(227,182,91,0.35)] p-0.5"
       role="group"
       aria-label="Choose language"
     >
-      <Globe className="h-3.5 w-3.5 text-[#52606D] ml-1.5 mr-0.5 shrink-0 hidden sm:block" />
       {LANGUAGES.map((lang) => {
         const isActive = language === lang.code;
         return (
@@ -59,10 +22,10 @@ export function LanguageSwitcher({ compact = false }) {
             type="button"
             onClick={() => setLanguage(lang.code)}
             aria-pressed={isActive}
-            className={`min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1E4620] ${
+            className={`min-h-[34px] px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#E3B65B] ${
               isActive
-                ? 'bg-[#1E4620] text-white'
-                : 'text-[#52606D] hover:text-[#1F2937] hover:bg-[#FFFFFF]'
+                ? 'bg-[#E3B65B] text-[#1B120C] font-semibold'
+                : 'text-[#D8C7B1] hover:text-[#F6DFA4] hover:bg-[rgba(227,182,91,0.12)]'
             }`}
           >
             {compact ? lang.shortLabel : lang.label}
@@ -74,48 +37,57 @@ export function LanguageSwitcher({ compact = false }) {
 }
 
 /**
- * Sheru — Always-present mountain dog narrator for the homestay theme.
- * Speaks contextual guidance in English, Hinglish, Hindi, or Punjabi using live config data.
+ * Your Assistant — Friendly butler guide in Royal Dark glass card with gold & brown SVG avatar.
+ * Speaks short, warm, polite sentences in English or Hindi. Owner can edit messages inline.
  */
 export default function MascotGuide({ onRetakeQuiz }) {
-  const { activeTab, content, quizAnswers, t } = useSite();
+  const { activeTab, content, quizAnswers, t, updateAssistantCopy } = useSite();
   const [minimized, setMinimized] = useState(false);
 
-  const lineBuilder = t.mascotLines[activeTab] || t.mascotLines.explore;
-  const spokenText = lineBuilder(content, quizAnswers);
+  const lineBuilder = t.assistantLines[activeTab] || t.assistantLines.explore;
+  const defaultSpokenText = lineBuilder(content, quizAnswers);
+  const customLine = content.assistantCopy?.[activeTab];
+  const spokenText = customLine && customLine.trim() ? customLine : defaultSpokenText;
+
+  const assistantTitle =
+    content.assistantCopy?.name && content.assistantCopy.name.trim()
+      ? content.assistantCopy.name
+      : t.assistantName;
 
   return (
     <section
-      aria-label={`${t.mascotName} — ${t.mascotRole}`}
-      className="mb-6 rounded-2xl border border-[#FFFFFF]/75 ring-1 ring-[#E6E3DC]/80 bg-[#FFFFFF]/86 backdrop-blur-md shadow-[0_6px_24px_rgba(20,46,28,0.08)] p-4 sm:p-5"
+      aria-label={assistantTitle}
+      className="mb-6 rounded-2xl border border-[rgba(227,182,91,0.35)] bg-[rgba(43,28,18,0.75)] backdrop-blur-[12px] shadow-[0_8px_28px_rgba(0,0,0,0.35)] transition-[border-color,box-shadow] duration-200 hover:border-[rgba(246,223,164,0.55)] hover:shadow-[0_0_24px_rgba(227,182,91,0.14)] p-4 sm:p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-[#E6E3DC]/70">
-        <div className="flex items-center gap-2 text-xs text-[#52606D]">
-          <PawPrint className="h-4 w-4 text-[#1E4620] shrink-0" />
-          <span className="font-semibold text-[#1F2937]">{t.mascotName}</span>
-          <span aria-hidden="true">·</span>
-          <span>{t.mascotRole}</span>
+      <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-[rgba(227,182,91,0.22)]">
+        <div className="flex items-center gap-2 min-w-0">
+          <InlineEditField
+            value={assistantTitle}
+            label="Edit assistant name"
+            onSave={(val) => updateAssistantCopy('name', val)}
+          >
+            <span className="text-sm font-semibold text-[#F6DFA4]">{assistantTitle}</span>
+          </InlineEditField>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
-          <LanguageSwitcher compact />
+        <div className="flex items-center gap-2 shrink-0">
           {onRetakeQuiz && (
             <button
               type="button"
               onClick={onRetakeQuiz}
               title={t.retakeQuiz}
-              className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-[#E6E3DC] bg-[#FAF9F6] px-2.5 py-1 text-xs font-medium text-[#52606D] hover:text-[#1E4620] hover:border-[#1E4620]/30 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-[rgba(227,182,91,0.45)] bg-transparent px-3 py-1 text-xs font-medium text-[#F6DFA4] hover:bg-[rgba(227,182,91,0.14)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{t.retakeQuiz}</span>
+              <span>{t.retakeQuiz}</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => setMinimized((prev) => !prev)}
             aria-expanded={!minimized}
-            aria-label={minimized ? t.labels.showGuide : t.labels.hideGuide}
-            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#E6E3DC] bg-[#FAF9F6] text-[#52606D] hover:text-[#1E4620] transition-colors cursor-pointer"
+            aria-label={minimized ? t.labels.showAssistant : t.labels.hideAssistant}
+            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[rgba(227,182,91,0.4)] bg-transparent text-[#F6DFA4] hover:bg-[rgba(227,182,91,0.14)] transition-colors cursor-pointer"
           >
             {minimized ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
           </button>
@@ -128,22 +100,27 @@ export default function MascotGuide({ onRetakeQuiz }) {
           onClick={() => setMinimized(false)}
           className="w-full flex items-center gap-3 text-left group cursor-pointer"
         >
-          <MascotAvatar size="sm" />
-          <p className="text-sm text-[#52606D] group-hover:text-[#1F2937] line-clamp-1">
+          <AssistantAvatar size="sm" />
+          <p className="text-sm text-[#D8C7B1] group-hover:text-[#F5EBDD] line-clamp-1">
             {spokenText}
           </p>
         </button>
       ) : (
-        <div className="flex items-start gap-3.5 sm:gap-4">
-          <MascotAvatar size="md" />
+        <div className="flex items-center gap-3.5 sm:gap-4">
+          <AssistantAvatar size="md" />
           <div className="flex-1 min-w-0">
-            <div className="relative rounded-2xl bg-[#FAF9F6] border border-[#E6E3DC] px-4 py-3">
-              <div className="flex items-start gap-2">
-                <MessageCircle className="h-4 w-4 text-[#1E4620] shrink-0 mt-0.5" />
-                <p className="text-sm sm:text-[15px] leading-relaxed text-[#1F2937]">
+            <div className="rounded-xl bg-[rgba(27,18,12,0.58)] border border-[rgba(227,182,91,0.22)] px-4 py-3">
+              <InlineEditField
+                value={spokenText}
+                multiline
+                label="Edit assistant message"
+                onSave={(val) => updateAssistantCopy(activeTab, val)}
+                className="w-full"
+              >
+                <p className="text-sm sm:text-[15px] leading-relaxed text-[#F5EBDD]">
                   {spokenText}
                 </p>
-              </div>
+              </InlineEditField>
             </div>
           </div>
         </div>

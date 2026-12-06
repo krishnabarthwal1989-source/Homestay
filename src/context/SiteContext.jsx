@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
-import { doc, getDoc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
+import { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef } from 'react';
+import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
 import {
   auth,
   db,
@@ -8,18 +8,17 @@ import {
   formatFirestoreError,
 } from '../firebase.js';
 import homestayConfig from '../data/homestayConfig.js';
+import homestayConfigHi from '../data/homestayConfigHi.js';
 import { getTranslation } from '../data/translations.js';
 import { load as loadStore, save as saveStore } from '../admin/adminStore.js';
 import { useAdmin } from './AdminContext.jsx';
 
 const CACHE_KEY = 'hjh_content_cache';
-const DRAFT_CACHE_KEY = 'hjh_draft_cache';
 const LANG_KEY = 'harish_ji_homestay_language_v1';
 const QUIZ_ANSWERS_KEY = 'harish_ji_homestay_quiz_answers_v1';
 const QUIZ_SEEN_KEY = 'hasSeenQuiz';
 const SITE_CONTENT_DOC_PATH = 'siteContent/main';
-const SITE_DRAFT_DOC_PATH = 'siteDrafts/main';
-const MAX_HISTORY = 40;
+const MAX_HISTORY = 20;
 
 export const SiteContext = createContext(null);
 
@@ -29,6 +28,13 @@ function isPlainObject(value) {
 
 function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));
+}
+
+function makeBlockId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `blk-${crypto.randomUUID()}`;
+  }
+  return `blk-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
 function mergeContent(base, overrides) {
@@ -41,10 +47,8 @@ function mergeContent(base, overrides) {
     if (isPlainObject(base[key]) && isPlainObject(overrideVal)) {
       merged[key] = mergeContent(base[key], overrideVal);
     } else if (Array.isArray(base[key]) && !Array.isArray(overrideVal)) {
-      // Never allow a corrupt non-array value to overwrite an expected array field
       continue;
     } else if (isPlainObject(base[key]) && !isPlainObject(overrideVal)) {
-      // Never allow a corrupt non-object value to overwrite an expected object field
       continue;
     } else {
       merged[key] = overrideVal;
@@ -53,11 +57,31 @@ function mergeContent(base, overrides) {
   return merged;
 }
 
+function normalizeSectionBlocks(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((b) => isPlainObject(b) && b.id && b.kind)
+    .map((b) => ({
+      id: String(b.id),
+      tab: String(b.tab || 'explore'),
+      placementKey: String(b.placementKey || 'end:custom'),
+      kind: b.kind === 'photo' || b.kind === 'iconCard' ? b.kind : 'text',
+      src: typeof b.src === 'string' ? b.src : '',
+      caption: typeof b.caption === 'string' ? b.caption : '',
+      title: typeof b.title === 'string' ? b.title : '',
+      body: typeof b.body === 'string' ? b.body : '',
+      icon: typeof b.icon === 'string' ? b.icon : 'Mountain',
+      size: b.size === 'small' || b.size === 'large' ? b.size : 'medium',
+      shape: b.shape === 'square' || b.shape === 'circle' ? b.shape : 'rounded',
+      hi: isPlainObject(b.hi) ? b.hi : {},
+    }));
+}
+
 /**
  * Guarantees every array/object shape expected by Explore, Rates, Book, Care, and Questions
  * is strictly valid regardless of partial Firestore documents or stale localStorage cache.
  */
-function normalizeSiteContent(raw) {
+export function normalizeSiteContent(raw) {
   const merged = mergeContent(homestayConfig, isPlainObject(raw) ? raw : {});
 
   const safeRooms = Array.isArray(merged.rooms)
@@ -112,6 +136,21 @@ function normalizeSiteContent(raw) {
         : homestayConfig.sectionOrder.book,
   };
 
+  const normalizedHost =
+    typeof merged.host === 'string' &&
+    merged.host.trim() &&
+    merged.host.trim() !== 'Harish Ji'
+      ? merged.host
+      : homestayConfig.host;
+
+  const mergedUiCopy = {
+    ...homestayConfig.uiCopy,
+    ...(isPlainObject(merged.uiCopy) ? merged.uiCopy : {}),
+  };
+  if (mergedUiCopy.askHostHeading === 'Ask Harish Ji') {
+    mergedUiCopy.askHostHeading = homestayConfig.uiCopy.askHostHeading;
+  }
+
   return {
     ...merged,
     name: typeof merged.name === 'string' && merged.name.trim() ? merged.name : homestayConfig.name,
@@ -119,7 +158,11 @@ function normalizeSiteContent(raw) {
       typeof merged.address === 'string' && merged.address.trim()
         ? merged.address
         : homestayConfig.address,
-    host: typeof merged.host === 'string' && merged.host.trim() ? merged.host : homestayConfig.host,
+    host: normalizedHost,
+    memorialFooter:
+      typeof merged.memorialFooter === 'string'
+        ? merged.memorialFooter
+        : homestayConfig.memorialFooter,
     phones: Array.isArray(merged.phones) ? merged.phones.map(String) : homestayConfig.phones,
     whatsapp: typeof merged.whatsapp === 'string' ? merged.whatsapp : '',
     rooms: safeRooms.length > 0 ? safeRooms : homestayConfig.rooms,
@@ -137,15 +180,122 @@ function normalizeSiteContent(raw) {
     customSections: Array.isArray(merged.customSections)
       ? merged.customSections.filter((s) => isPlainObject(s))
       : [],
-    uiCopy: {
-      ...homestayConfig.uiCopy,
-      ...(isPlainObject(merged.uiCopy) ? merged.uiCopy : {}),
-    },
+    sectionBlocks: normalizeSectionBlocks(merged.sectionBlocks),
+    itemStyles: isPlainObject(merged.itemStyles) ? merged.itemStyles : {},
+    quizCopy: isPlainObject(merged.quizCopy) ? merged.quizCopy : {},
+    assistantCopy: isPlainObject(merged.assistantCopy) ? merged.assistantCopy : {},
+    hi: isPlainObject(merged.hi) ? merged.hi : {},
+    uiCopy: mergedUiCopy,
     sectionOrder: safeSectionOrder,
     pricing: isPlainObject(merged.pricing) ? merged.pricing : homestayConfig.pricing,
     layoutStyles: isPlainObject(merged.layoutStyles) ? merged.layoutStyles : {},
     iconStyles: isPlainObject(merged.iconStyles) ? merged.iconStyles : {},
     photoMeta: isPlainObject(merged.photoMeta) ? merged.photoMeta : {},
+  };
+}
+
+/**
+ * Produces localized content for the active language ('en' or 'hi') while preserving
+ * shared structural fields (prices, counts, phones, photos, itemStyles, sectionBlocks).
+ */
+function buildLocalizedContent(rawContent, language) {
+  const base = normalizeSiteContent(rawContent);
+  if (language !== 'hi') return base;
+
+  const hiOverrides = isPlainObject(base.hi) ? base.hi : {};
+  const hiMerged = mergeContent(homestayConfigHi, hiOverrides);
+
+  const localizedRooms = base.rooms.map((room, idx) => {
+    const hiRoom =
+      (Array.isArray(hiMerged.rooms)
+        ? hiMerged.rooms.find((r) => r?.type === room.type) || hiMerged.rooms[idx]
+        : null) || {};
+    return {
+      ...room,
+      label: typeof hiRoom.label === 'string' && hiRoom.label.trim() ? hiRoom.label : room.label,
+      description:
+        typeof hiRoom.description === 'string' && hiRoom.description.trim()
+          ? hiRoom.description
+          : room.description,
+      features:
+        Array.isArray(hiRoom.features) && hiRoom.features.length > 0
+          ? hiRoom.features
+          : room.features,
+    };
+  });
+
+  const localizedLayout = base.layout.map((item, idx) => {
+    const hiItem =
+      (Array.isArray(hiMerged.layout)
+        ? hiMerged.layout.find((l) => l?.id && item?.id && l.id === item.id) || hiMerged.layout[idx]
+        : null) || null;
+    if (!hiItem) return item;
+    if (typeof item === 'string') return hiItem.title || item;
+    return {
+      ...item,
+      title: hiItem.title || item.title,
+      detail: hiItem.detail || item.detail,
+    };
+  });
+
+  const localizedPlaceholders = base.photoPlaceholders.map((slot, idx) => {
+    const hiSlot = Array.isArray(hiMerged.photoPlaceholders)
+      ? hiMerged.photoPlaceholders.find((s) => s?.key === slot.key) || hiMerged.photoPlaceholders[idx]
+      : null;
+    return hiSlot?.label ? { ...slot, label: hiSlot.label } : slot;
+  });
+
+  const localizedBlocks = base.sectionBlocks.map((block) => {
+    const hiBlock = isPlainObject(block.hi) ? block.hi : {};
+    return {
+      ...block,
+      title: hiBlock.title !== undefined ? hiBlock.title : block.title,
+      body: hiBlock.body !== undefined ? hiBlock.body : block.body,
+      caption: hiBlock.caption !== undefined ? hiBlock.caption : block.caption,
+    };
+  });
+
+  const hiHost =
+    hiMerged.host && hiMerged.host !== 'हरीश जी' ? hiMerged.host : homestayConfigHi.host;
+  const hiUiCopy = {
+    ...base.uiCopy,
+    ...(isPlainObject(hiMerged.uiCopy) ? hiMerged.uiCopy : {}),
+  };
+  if (hiUiCopy.askHostHeading === 'हरीश जी से पूछें') {
+    hiUiCopy.askHostHeading = homestayConfigHi.uiCopy.askHostHeading;
+  }
+
+  return {
+    ...base,
+    name: hiMerged.name || base.name,
+    address: hiMerged.address || base.address,
+    host: hiHost,
+    memorialFooter:
+      typeof hiMerged.memorialFooter === 'string'
+        ? hiMerged.memorialFooter
+        : homestayConfigHi.memorialFooter,
+    rooms: localizedRooms,
+    meals: {
+      ...base.meals,
+      note: hiMerged.meals?.note || base.meals.note,
+      shopNote: hiMerged.meals?.shopNote || base.meals.shopNote,
+    },
+    layout: localizedLayout,
+    highlights:
+      Array.isArray(hiMerged.highlights) && hiMerged.highlights.length > 0
+        ? hiMerged.highlights
+        : base.highlights,
+    guestCare:
+      Array.isArray(hiMerged.guestCare) && hiMerged.guestCare.length > 0
+        ? hiMerged.guestCare
+        : base.guestCare,
+    tariffNote: hiMerged.tariffNote || base.tariffNote,
+    advanceBanner: hiMerged.advanceBanner || base.advanceBanner,
+    photoPlaceholders: localizedPlaceholders,
+    sectionBlocks: localizedBlocks,
+    uiCopy: hiUiCopy,
+    quizCopy: isPlainObject(hiOverrides.quizCopy) ? hiOverrides.quizCopy : {},
+    assistantCopy: isPlainObject(hiOverrides.assistantCopy) ? hiOverrides.assistantCopy : {},
   };
 }
 
@@ -175,6 +325,14 @@ function sanitizeForFirestore(data) {
     clone.sectionPhotos = clone.sectionPhotos.filter((item) => {
       const url = item?.src || item?.url;
       return typeof url === 'string' && url.startsWith('https://');
+    });
+  }
+  if (Array.isArray(clone.sectionBlocks)) {
+    clone.sectionBlocks = clone.sectionBlocks.map((b) => {
+      if (b.kind === 'photo' && typeof b.src === 'string' && !b.src.startsWith('https://')) {
+        return { ...b, src: '' };
+      }
+      return b;
     });
   }
   if (Array.isArray(clone.customFeatures)) {
@@ -216,29 +374,6 @@ function readCachedOverrides() {
   };
 }
 
-function readCachedDraft() {
-  try {
-    const raw = window.localStorage.getItem(DRAFT_CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return isPlainObject(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeCachedDraft(data) {
-  try {
-    if (!data) {
-      window.localStorage.removeItem(DRAFT_CACHE_KEY);
-    } else {
-      window.localStorage.setItem(DRAFT_CACHE_KEY, JSON.stringify(data));
-    }
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
 function writeCachedContent(data) {
   let ok = true;
   try {
@@ -261,7 +396,7 @@ function writeCachedContent(data) {
 function readStoredLanguage() {
   try {
     const saved = window.localStorage.getItem(LANG_KEY);
-    if (saved && ['en', 'hinglish', 'hi', 'pa'].includes(saved)) {
+    if (saved === 'hi' || saved === 'en') {
       return saved;
     }
   } catch {
@@ -304,11 +439,11 @@ export function SiteProvider({ children }) {
     return normalizeSiteContent(cached);
   });
 
-  const [draftContent, setDraftContent] = useState(null);
+  const liveContentRef = useRef(liveContent);
+  liveContentRef.current = liveContent;
+
   const [history, setHistory] = useState([]);
-  const [future, setFuture] = useState([]);
   const [saving, setSaving] = useState(false);
-  const [savingDraft, setSavingDraft] = useState(false);
   const [saveError, setSaveError] = useState(null);
   const [toast, setToast] = useState(null);
 
@@ -328,45 +463,15 @@ export function SiteProvider({ children }) {
     setToast(message);
     window.setTimeout(() => {
       setToast((current) => (current === message ? null : current));
-    }, 3500);
+    }, 2600);
   }, []);
 
-  // Automatically restore owner's saved draft (from Firestore siteDrafts/main or local cache) when owner unlocks
   useEffect(() => {
     if (!isAdmin) {
-      setDraftContent(null);
       setHistory([]);
-      setFuture([]);
       setSaveError(null);
-      return;
     }
-
-    let cancelled = false;
-    async function restoreOwnerDraft() {
-      if (db && isFirebaseConfigured && auth?.currentUser) {
-        try {
-          const snap = await getDoc(doc(db, 'siteDrafts', 'main'));
-          if (!cancelled && snap.exists()) {
-            const restored = normalizeSiteContent(snap.data());
-            setDraftContent(restored);
-            writeCachedDraft(restored);
-            return;
-          }
-        } catch {
-          // Fallback to local draft cache
-        }
-      }
-      const localDraft = readCachedDraft();
-      if (!cancelled && localDraft) {
-        setDraftContent(normalizeSiteContent(localDraft));
-      }
-    }
-
-    restoreOwnerDraft();
-    return () => {
-      cancelled = true;
-    };
-  }, [isAdmin, user]);
+  }, [isAdmin]);
 
   const setQuizAnswers = useCallback((nextAnswers) => {
     setQuizAnswersState((prev) => {
@@ -381,9 +486,10 @@ export function SiteProvider({ children }) {
   }, []);
 
   const setLanguage = useCallback((nextLang) => {
-    setLanguageState(nextLang);
+    const safeLang = nextLang === 'hi' ? 'hi' : 'en';
+    setLanguageState(safeLang);
     try {
-      window.localStorage.setItem(LANG_KEY, nextLang);
+      window.localStorage.setItem(LANG_KEY, safeLang);
     } catch {
       // Ignore storage errors
     }
@@ -397,132 +503,246 @@ export function SiteProvider({ children }) {
     }
   }, []);
 
+  // Auto-save helper: immediately updates local state + cache AND writes to Firestore siteContent/main
+  const persistContent = useCallback(
+    async (nextNormalized, customToast = null) => {
+      setLiveContent(nextNormalized);
+      writeCachedContent(nextNormalized);
+
+      if (!db || !isFirebaseConfigured || !auth?.currentUser) {
+        showToast(customToast || (language === 'hi' ? 'सहेजा गया ✓' : 'Saved ✓'));
+        return true;
+      }
+
+      setSaving(true);
+      setSaveError(null);
+      try {
+        const docRef = doc(db, 'siteContent', 'main');
+        const firestoreSafe = sanitizeForFirestore(nextNormalized);
+        await setDoc(
+          docRef,
+          {
+            ...firestoreSafe,
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+        showToast(customToast || (language === 'hi' ? 'सहेजा गया ✓' : 'Saved ✓'));
+        return true;
+      } catch (err) {
+        const errInfo = formatFirestoreError(err, OperationType.WRITE, SITE_CONTENT_DOC_PATH);
+        console.error('[SiteContext] Auto-save failed:', errInfo);
+        setSaveError(err?.message || 'Could not save to Firebase.');
+        showToast(language === 'hi' ? 'लोकल सहेजा गया' : 'Saved locally');
+        return false;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [language, showToast]
+  );
+
+  /**
+   * Primary mutation function — auto-saves every edit immediately to Firebase
+   * and pushes the previous snapshot onto the Undo stack (max 1 Undo button inside sheet).
+   */
   const updateDraft = useCallback(
     (updater, options = {}) => {
       if (!isAdmin) return;
-      setSaveError(null);
-      setDraftContent((prev) => {
-        const current = prev ? deepClone(prev) : deepClone(liveContent);
-        const next =
-          typeof updater === 'function' ? updater(deepClone(current)) : mergeContent(current, updater);
-        if (!options.skipHistory) {
-          setHistory((h) => [...h.slice(-(MAX_HISTORY - 1)), current]);
-          setFuture([]);
-        }
-        return next;
-      });
+      const current = deepClone(liveContentRef.current);
+      const nextRaw =
+        typeof updater === 'function' ? updater(deepClone(current)) : mergeContent(current, updater);
+      const nextNormalized = normalizeSiteContent(nextRaw);
+
+      if (!options.skipHistory) {
+        setHistory((h) => [...h.slice(-(MAX_HISTORY - 1)), current]);
+      }
+
+      persistContent(nextNormalized, options.toastMessage || null);
     },
-    [isAdmin, liveContent]
+    [isAdmin, persistContent]
+  );
+
+  /**
+   * Language-aware mutation helper:
+   * - In English: updates root text fields.
+   * - In Hindi: updates `raw.hi` (seeded with homestayConfigHi so untouched Hindi text stays intact).
+   */
+  const updateLocalized = useCallback(
+    (mutator, options = {}) => {
+      updateDraft((draft) => {
+        if (language === 'hi') {
+          const currentHi = mergeContent(homestayConfigHi, isPlainObject(draft.hi) ? draft.hi : {});
+          const nextHi = mutator(deepClone(currentHi), draft);
+          return {
+            ...draft,
+            hi: nextHi,
+          };
+        }
+        return mutator(draft, draft);
+      }, options);
+    },
+    [language, updateDraft]
   );
 
   const canUndo = isAdmin && history.length > 0;
-  const canRedo = isAdmin && future.length > 0;
 
   const undo = useCallback(() => {
     if (!isAdmin || history.length === 0) return;
     const previous = history[history.length - 1];
-    const currentSnapshot = draftContent ? deepClone(draftContent) : deepClone(liveContent);
     setHistory((h) => h.slice(0, -1));
-    setFuture((f) => [currentSnapshot, ...f.slice(0, MAX_HISTORY - 1)]);
-    setDraftContent(previous);
-  }, [isAdmin, history, draftContent, liveContent]);
-
-  const redo = useCallback(() => {
-    if (!isAdmin || future.length === 0) return;
-    const nextSnapshot = future[0];
-    const currentSnapshot = draftContent ? deepClone(draftContent) : deepClone(liveContent);
-    setFuture((f) => f.slice(1));
-    setHistory((h) => [...h.slice(-(MAX_HISTORY - 1)), currentSnapshot]);
-    setDraftContent(nextSnapshot);
-  }, [isAdmin, future, draftContent, liveContent]);
-
-  // Keyboard shortcuts for Undo / Redo in Visual Editor
-  useEffect(() => {
-    if (!isEditingActive) return undefined;
-    const onKeyDown = (e) => {
-      const tag = document.activeElement?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
-        e.preventDefault();
-        if (e.shiftKey) {
-          redo();
-        } else {
-          undo();
-        }
-      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
-        e.preventDefault();
-        redo();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isEditingActive, undo, redo]);
+    persistContent(
+      normalizeSiteContent(previous),
+      language === 'hi' ? 'पिछला बदलाव वापस किया गया' : 'Undone ✓'
+    );
+  }, [isAdmin, history, persistContent, language]);
 
   const updateUiCopy = useCallback(
     (key, value) => {
+      updateLocalized((target) => ({
+        ...target,
+        uiCopy: {
+          ...(target.uiCopy || {}),
+          [key]: value,
+        },
+      }));
+    },
+    [updateLocalized]
+  );
+
+  const updateQuizCopy = useCallback(
+    (key, value) => {
+      updateDraft((draft) => {
+        if (language === 'hi') {
+          const prevHi = isPlainObject(draft.hi) ? draft.hi : {};
+          return {
+            ...draft,
+            hi: {
+              ...prevHi,
+              quizCopy: {
+                ...(isPlainObject(prevHi.quizCopy) ? prevHi.quizCopy : {}),
+                [key]: value,
+              },
+            },
+          };
+        }
+        return {
+          ...draft,
+          quizCopy: {
+            ...(isPlainObject(draft.quizCopy) ? draft.quizCopy : {}),
+            [key]: value,
+          },
+        };
+      });
+    },
+    [language, updateDraft]
+  );
+
+  const updateAssistantCopy = useCallback(
+    (key, value) => {
+      updateDraft((draft) => {
+        if (language === 'hi') {
+          const prevHi = isPlainObject(draft.hi) ? draft.hi : {};
+          return {
+            ...draft,
+            hi: {
+              ...prevHi,
+              assistantCopy: {
+                ...(isPlainObject(prevHi.assistantCopy) ? prevHi.assistantCopy : {}),
+                [key]: value,
+              },
+            },
+          };
+        }
+        return {
+          ...draft,
+          assistantCopy: {
+            ...(isPlainObject(draft.assistantCopy) ? draft.assistantCopy : {}),
+            [key]: value,
+          },
+        };
+      });
+    },
+    [language, updateDraft]
+  );
+
+  const updateItemStyle = useCallback(
+    (itemId, patch) => {
       updateDraft((draft) => ({
         ...draft,
-        uiCopy: {
-          ...(draft.uiCopy || {}),
-          [key]: value,
+        itemStyles: {
+          ...(draft.itemStyles || {}),
+          [itemId]: {
+            ...(draft.itemStyles?.[itemId] || {}),
+            ...patch,
+          },
         },
       }));
     },
     [updateDraft]
   );
 
-  const updateLayoutStyle = useCallback(
-    (elementId, patch, device = activeDevice, options = {}) => {
+  const addSectionBlock = useCallback(
+    (tab, placementKey, blockData) => {
+      const newBlock = {
+        id: makeBlockId(),
+        tab,
+        placementKey,
+        kind: blockData.kind || 'text',
+        src: blockData.src || '',
+        caption: blockData.caption || '',
+        title: blockData.title || '',
+        body: blockData.body || '',
+        icon: blockData.icon || 'Mountain',
+        size: blockData.size || 'medium',
+        shape: blockData.shape || 'rounded',
+        hi: isPlainObject(blockData.hi) ? blockData.hi : {},
+      };
       updateDraft(
-        (draft) => {
-          const prevEntry = draft.layoutStyles?.[elementId] || {};
-          const prevDevicePatch =
-            prevEntry[device] && typeof prevEntry[device] === 'object' ? prevEntry[device] : {};
-          return {
-            ...draft,
-            layoutStyles: {
-              ...(draft.layoutStyles || {}),
-              [elementId]: {
-                ...prevEntry,
-                [device]: {
-                  ...prevDevicePatch,
-                  ...patch,
-                },
-              },
-            },
-          };
-        },
-        options
+        (draft) => ({
+          ...draft,
+          sectionBlocks: [...(draft.sectionBlocks || []), newBlock],
+        }),
+        { toastMessage: language === 'hi' ? 'जोड़ा गया ✓' : 'Added ✓' }
       );
+      return newBlock.id;
     },
-    [activeDevice, updateDraft]
+    [updateDraft, language]
   );
 
-  const updateIconStyle = useCallback(
-    (iconId, patch, device = activeDevice, options = {}) => {
-      updateDraft(
-        (draft) => {
-          const prevEntry = draft.iconStyles?.[iconId] || {};
-          const prevDevicePatch =
-            prevEntry[device] && typeof prevEntry[device] === 'object' ? prevEntry[device] : {};
-          return {
-            ...draft,
-            iconStyles: {
-              ...(draft.iconStyles || {}),
-              [iconId]: {
-                ...prevEntry,
-                [device]: {
-                  ...prevDevicePatch,
-                  ...patch,
-                },
+  const updateSectionBlock = useCallback(
+    (blockId, patch, isLocalizedText = false) => {
+      updateDraft((draft) => ({
+        ...draft,
+        sectionBlocks: (draft.sectionBlocks || []).map((b) => {
+          if (b.id !== blockId) return b;
+          if (isLocalizedText && language === 'hi') {
+            return {
+              ...b,
+              hi: {
+                ...(isPlainObject(b.hi) ? b.hi : {}),
+                ...patch,
               },
-            },
-          };
-        },
-        options
+            };
+          }
+          return { ...b, ...patch };
+        }),
+      }));
+    },
+    [language, updateDraft]
+  );
+
+  const deleteSectionBlock = useCallback(
+    (blockId) => {
+      updateDraft(
+        (draft) => ({
+          ...draft,
+          sectionBlocks: (draft.sectionBlocks || []).filter((b) => b.id !== blockId),
+        }),
+        { toastMessage: language === 'hi' ? 'हटाया गया' : 'Deleted' }
       );
     },
-    [activeDevice, updateDraft]
+    [updateDraft, language]
   );
 
   const updatePhotoMeta = useCallback(
@@ -539,6 +759,54 @@ export function SiteProvider({ children }) {
       }));
     },
     [updateDraft]
+  );
+
+  const updateLayoutStyle = useCallback(
+    (elementId, patch, device = activeDevice) => {
+      updateDraft((draft) => {
+        const prevEntry = draft.layoutStyles?.[elementId] || {};
+        const prevDevicePatch =
+          prevEntry[device] && typeof prevEntry[device] === 'object' ? prevEntry[device] : {};
+        return {
+          ...draft,
+          layoutStyles: {
+            ...(draft.layoutStyles || {}),
+            [elementId]: {
+              ...prevEntry,
+              [device]: {
+                ...prevDevicePatch,
+                ...patch,
+              },
+            },
+          },
+        };
+      });
+    },
+    [activeDevice, updateDraft]
+  );
+
+  const updateIconStyle = useCallback(
+    (iconId, patch, device = activeDevice) => {
+      updateDraft((draft) => {
+        const prevEntry = draft.iconStyles?.[iconId] || {};
+        const prevDevicePatch =
+          prevEntry[device] && typeof prevEntry[device] === 'object' ? prevEntry[device] : {};
+        return {
+          ...draft,
+          iconStyles: {
+            ...(draft.iconStyles || {}),
+            [iconId]: {
+              ...prevEntry,
+              [device]: {
+                ...prevDevicePatch,
+                ...patch,
+              },
+            },
+          },
+        };
+      });
+    },
+    [activeDevice, updateDraft]
   );
 
   const moveSection = useCallback(
@@ -567,125 +835,12 @@ export function SiteProvider({ children }) {
   );
 
   const discardDraft = useCallback(async () => {
-    if (!isAdmin) return;
-    setDraftContent(null);
     setHistory([]);
-    setFuture([]);
     setSaveError(null);
-    writeCachedDraft(null);
-    if (db && isFirebaseConfigured && auth?.currentUser) {
-      try {
-        await setDoc(
-          doc(db, 'siteDrafts', 'main'),
-          { ...sanitizeForFirestore(liveContent), updatedAt: serverTimestamp() },
-          { merge: false }
-        );
-      } catch {
-        // Ignore draft reset cloud error
-      }
-    }
-    showToast('Draft changes discarded');
-  }, [isAdmin, liveContent, showToast]);
-
-  // Save working draft without publishing to public visitors
-  const saveDraft = useCallback(async () => {
-    if (!isAdmin) return false;
-    const toSave = draftContent || liveContent;
-    setSaveError(null);
-    setSavingDraft(true);
-    try {
-      const merged = mergeContent(homestayConfig, toSave);
-      writeCachedDraft(merged);
-      let syncedCloud = false;
-      if (db && isFirebaseConfigured && auth?.currentUser) {
-        const safeDraft = sanitizeForFirestore(merged);
-        await setDoc(
-          doc(db, 'siteDrafts', 'main'),
-          { ...safeDraft, updatedAt: serverTimestamp() },
-          { merge: true }
-        );
-        syncedCloud = true;
-      }
-      showToast(syncedCloud ? 'Draft saved to cloud ✓' : 'Draft saved locally ✓');
-      return true;
-    } catch (err) {
-      const errInfo = formatFirestoreError(err, OperationType.WRITE, SITE_DRAFT_DOC_PATH);
-      console.error('[SiteContext] Failed to save draft:', errInfo);
-      setSaveError(err?.message || 'Could not save draft.');
-      return false;
-    } finally {
-      setSavingDraft(false);
-    }
-  }, [isAdmin, draftContent, liveContent, showToast]);
-
-  // Publish Changes to public siteContent/main (live updates for all visitors immediately)
-  const publishChanges = useCallback(
-    async (explicitDraft = null) => {
-      const toSave = explicitDraft || draftContent || liveContent;
-      if (!isAdmin || !toSave) return false;
-      setSaveError(null);
-      setSaving(true);
-
-      try {
-        const mergedSaved = mergeContent(homestayConfig, toSave);
-        let syncedToFirestore = false;
-
-        if (db && isFirebaseConfigured && auth?.currentUser) {
-          const docRef = doc(db, 'siteContent', 'main');
-          const firestoreSafe = sanitizeForFirestore(mergedSaved);
-          await setDoc(
-            docRef,
-            {
-              ...firestoreSafe,
-              updatedAt: serverTimestamp(),
-            },
-            { merge: true }
-          );
-          // Keep cloud draft in sync with published version
-          try {
-            await setDoc(
-              doc(db, 'siteDrafts', 'main'),
-              { ...firestoreSafe, updatedAt: serverTimestamp() },
-              { merge: false }
-            );
-          } catch {
-            // Non-fatal
-          }
-          syncedToFirestore = true;
-        }
-
-        writeCachedContent(mergedSaved);
-        writeCachedDraft(null);
-        setLiveContent(mergedSaved);
-        setDraftContent(null);
-        setHistory([]);
-        setFuture([]);
-        showToast(
-          syncedToFirestore
-            ? 'Published live to Firestore ✓'
-            : 'Published locally ✓ (Sign in with Google to publish to Firestore)'
-        );
-        return true;
-      } catch (err) {
-        const errInfo = formatFirestoreError(err, OperationType.WRITE, SITE_CONTENT_DOC_PATH);
-        console.error('[SiteContext] Failed to publish siteContent/main:', errInfo);
-        setSaveError(
-          err?.code === 'permission-denied'
-            ? 'Permission denied by Firestore rules. Sign in with your verified owner Google account.'
-            : err?.message || 'Could not publish changes to Firestore.'
-        );
-        return false;
-      } finally {
-        setSaving(false);
-      }
-    },
-    [isAdmin, draftContent, liveContent, showToast]
-  );
+  }, []);
 
   const lockOwner = useCallback(async () => {
-    setDraftContent(null);
     setHistory([]);
-    setFuture([]);
     setSaveError(null);
     await logout();
   }, [logout]);
@@ -723,23 +878,10 @@ export function SiteProvider({ children }) {
     return () => unsubscribe();
   }, [hydrateFromLiveContent, syncAttempt]);
 
-  // In Editor & Preview modes, owner sees draftContent if present; visitors ALWAYS see liveContent
   const content = useMemo(
-    () =>
-      normalizeSiteContent(
-        isAdmin && editorMode !== 'visitor' && draftContent ? draftContent : liveContent
-      ),
-    [isAdmin, editorMode, draftContent, liveContent]
+    () => buildLocalizedContent(liveContent, language),
+    [liveContent, language]
   );
-
-  const hasUnsavedChanges = useMemo(() => {
-    if (!isAdmin || !draftContent) return false;
-    try {
-      return JSON.stringify(draftContent) !== JSON.stringify(liveContent);
-    } catch {
-      return true;
-    }
-  }, [isAdmin, draftContent, liveContent]);
 
   const t = useMemo(() => getTranslation(language), [language]);
 
@@ -759,24 +901,25 @@ export function SiteProvider({ children }) {
       lockOwnerMode: lockOwner,
       user,
       content,
+      rawContent: liveContent,
       liveContent,
-      draftContent,
-      hasUnsavedChanges,
+      hasUnsavedChanges: false,
       canUndo,
-      canRedo,
       undo,
-      redo,
       updateDraft,
+      updateLocalized,
       updateUiCopy,
+      updateQuizCopy,
+      updateAssistantCopy,
+      updateItemStyle,
+      addSectionBlock,
+      updateSectionBlock,
+      deleteSectionBlock,
       updateLayoutStyle,
       updateIconStyle,
       updatePhotoMeta,
       moveSection,
       discardDraft,
-      saveDraft,
-      savingDraft,
-      publishChanges,
-      saveContent: publishChanges,
       saving,
       saveError,
       toast,
@@ -803,22 +946,22 @@ export function SiteProvider({ children }) {
       user,
       content,
       liveContent,
-      draftContent,
-      hasUnsavedChanges,
       canUndo,
-      canRedo,
       undo,
-      redo,
       updateDraft,
+      updateLocalized,
       updateUiCopy,
+      updateQuizCopy,
+      updateAssistantCopy,
+      updateItemStyle,
+      addSectionBlock,
+      updateSectionBlock,
+      deleteSectionBlock,
       updateLayoutStyle,
       updateIconStyle,
       updatePhotoMeta,
       moveSection,
       discardDraft,
-      saveDraft,
-      savingDraft,
-      publishChanges,
       saving,
       saveError,
       toast,

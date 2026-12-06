@@ -4,18 +4,18 @@ import { Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { useSite } from '../context/SiteContext.jsx';
 import { db, isFirebaseConfigured } from '../firebase.js';
 import homestayConfig from '../data/homestayConfig.js';
-import { getEffectiveMealPrice } from '../utils/pricingEngine.js';
+import { getEffectiveMealPrice, formatInr } from '../utils/pricingEngine.js';
 import Card from '../components/Card.jsx';
 import OwnerUnlock from '../components/OwnerUnlock.jsx';
 import InlineEditField from '../components/InlineEditField.jsx';
 import EditableSectionWrapper from '../components/EditableSectionWrapper.jsx';
 import CustomSectionsBlock from '../components/CustomSectionsBlock.jsx';
-import VisualEditable from '../components/VisualEditable.jsx';
 import EditableIcon from '../components/EditableIcon.jsx';
 import SectionPhotosBlock from '../components/SectionPhotosBlock.jsx';
+import { EditableItemFrame } from '../components/SectionEditorControls.jsx';
 
 export default function QuestionsTab() {
-  const { content, updateDraft, updateUiCopy, moveSection, showToast, t } = useSite();
+  const { content, updateLocalized, updateUiCopy, showToast, t } = useSite();
   const ui = content.uiCopy || homestayConfig.uiCopy;
   const mealPricing = getEffectiveMealPrice(content);
 
@@ -32,7 +32,7 @@ export default function QuestionsTab() {
     setSubmitted(false);
 
     if (!name.trim() || !email.trim() || !message.trim()) {
-      setSubmitError('Please fill in your name, email, and question.');
+      setSubmitError(t.labels.fillAllFields);
       return;
     }
 
@@ -62,38 +62,61 @@ export default function QuestionsTab() {
     }
   };
 
-  const order = Array.isArray(content.sectionOrder?.questions)
-    ? content.sectionOrder.questions
-    : homestayConfig.sectionOrder.questions;
+  return (
+    <div className="space-y-8">
+      <section className="space-y-1.5">
+        <InlineEditField
+          value={ui.questionsHeading || t.tabHeadings.questions}
+          label="Edit Questions heading"
+          onSave={(val) => updateUiCopy('questionsHeading', val)}
+        >
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#F5EBDD]">
+            {ui.questionsHeading || t.tabHeadings.questions}
+          </h1>
+        </InlineEditField>
+        <p className="text-sm text-[#D8C7B1]">
+          {content.name} · {t.labels.hostedBy} {content.host}
+        </p>
+      </section>
 
-  const sections = {
-    main: {
-      label: 'Ask Host & Property Facts',
-      render: () => (
+      <EditableSectionWrapper tab="questions" sectionKey="main" showTopPaste>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           {/* Guest Question Form (inline secret OwnerUnlock reveals under Email when OWNER_EMAIL matches) */}
-          <VisualEditable id="questions-form-card" label="Ask Host Form">
+          <EditableItemFrame
+            id="questions-form-card"
+            kind="card"
+            label={ui.askHostHeading || `Ask ${content.host}`}
+            tab="questions"
+            sectionKey="main"
+            clipboardPayload={{
+              kind: 'text',
+              title: ui.askHostHeading || `Ask ${content.host}`,
+              body: content.address,
+            }}
+          >
             <Card className="space-y-4">
               <InlineEditField
                 value={ui.askHostHeading || `Ask ${content.host}`}
                 label="Edit Ask Host heading"
                 onSave={(val) => updateUiCopy('askHostHeading', val)}
               >
-                <h2 className="text-xl font-semibold text-[#1F2937]">
+                <h2 className="text-xl font-semibold text-[#F5EBDD]">
                   {ui.askHostHeading || `Ask ${content.host}`}
                 </h2>
               </InlineEditField>
 
               {submitted && (
-                <div className="rounded-xl bg-[#EDF3ED] border border-[#1E4620]/20 px-4 py-3 text-sm text-[#1E4620] flex items-start gap-2.5">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
-                  <span>Your question has been sent to {content.host}.</span>
+                <div className="rounded-xl bg-[rgba(227,182,91,0.16)] border border-[rgba(227,182,91,0.45)] px-4 py-3 text-sm text-[#F6DFA4] flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#E3B65B] shrink-0 mt-0.5" />
+                  <span>
+                    {t.labels.questionSent} {content.host}.
+                  </span>
                 </div>
               )}
 
               {submitError && (
-                <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800 flex items-start gap-2.5">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-600" />
+                <div className="rounded-xl bg-red-950/60 border border-red-400/40 px-4 py-3 text-sm text-[#FCA5A5] flex items-start gap-2.5">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-400" />
                   <span>{submitError}</span>
                 </div>
               )}
@@ -102,9 +125,9 @@ export default function QuestionsTab() {
                 <div>
                   <label
                     htmlFor="question-name"
-                    className="block text-sm font-medium text-[#1F2937] mb-1.5"
+                    className="block text-sm font-medium text-[#F5EBDD] mb-1.5"
                   >
-                    Your Name
+                    {t.labels.yourName}
                   </label>
                   <input
                     id="question-name"
@@ -112,17 +135,17 @@ export default function QuestionsTab() {
                     maxLength={100}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Enter your name"
-                    className="w-full min-h-[44px] rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#1F2937] focus:border-[#1E4620] focus:bg-[#FFFFFF] focus:outline-none"
+                    placeholder={t.labels.enterName}
+                    className="w-full min-h-[48px] rounded-xl border border-[rgba(227,182,91,0.35)] bg-[#1B120C]/90 px-3.5 py-2.5 text-sm text-[#F5EBDD] placeholder:text-[#D8C7B1]/55 focus:border-[#E3B65B] focus:bg-[#1B120C] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="question-email"
-                    className="block text-sm font-medium text-[#1F2937] mb-1.5"
+                    className="block text-sm font-medium text-[#F5EBDD] mb-1.5"
                   >
-                    Email Address
+                    {t.labels.emailAddress}
                   </label>
                   <input
                     id="question-email"
@@ -131,7 +154,7 @@ export default function QuestionsTab() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full min-h-[44px] rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#1F2937] focus:border-[#1E4620] focus:bg-[#FFFFFF] focus:outline-none"
+                    className="w-full min-h-[48px] rounded-xl border border-[rgba(227,182,91,0.35)] bg-[#1B120C]/90 px-3.5 py-2.5 text-sm text-[#F5EBDD] placeholder:text-[#D8C7B1]/55 focus:border-[#E3B65B] focus:bg-[#1B120C] focus:outline-none"
                   />
                   <OwnerUnlock
                     email={email}
@@ -145,9 +168,9 @@ export default function QuestionsTab() {
                 <div>
                   <label
                     htmlFor="question-message"
-                    className="block text-sm font-medium text-[#1F2937] mb-1.5"
+                    className="block text-sm font-medium text-[#F5EBDD] mb-1.5"
                   >
-                    Your Question
+                    {t.labels.yourQuestion}
                   </label>
                   <textarea
                     id="question-message"
@@ -155,37 +178,46 @@ export default function QuestionsTab() {
                     maxLength={1500}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Ask about rooms, meals, parking, or stay dates"
-                    className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#1F2937] focus:border-[#1E4620] focus:bg-[#FFFFFF] focus:outline-none"
+                    placeholder={t.labels.questionPlaceholder}
+                    className="w-full rounded-xl border border-[rgba(227,182,91,0.35)] bg-[#1B120C]/90 px-3.5 py-2.5 text-sm text-[#F5EBDD] placeholder:text-[#D8C7B1]/55 focus:border-[#E3B65B] focus:bg-[#1B120C] focus:outline-none"
                   />
                 </div>
 
-                <VisualEditable id="questions-submit-btn" label="Submit Button" inline>
-                  <InlineEditField
-                    value={ui.sendQuestionBtn || 'Send Question'}
-                    label="Edit button label"
-                    onSave={(val) => updateUiCopy('sendQuestionBtn', val)}
+                <InlineEditField
+                  value={ui.sendQuestionBtn || 'Send Question'}
+                  label="Edit button label"
+                  onSave={(val) => updateUiCopy('sendQuestionBtn', val)}
+                >
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#E3B65B] px-6 py-2.5 text-sm font-semibold text-[#1B120C] hover:bg-[#F6DFA4] disabled:opacity-60 transition-colors cursor-pointer"
                   >
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E4620] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#163618] disabled:opacity-60 transition-colors cursor-pointer"
-                    >
-                      {submitting ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Send className="h-4 w-4" />
-                      )}
-                      <span>{submitting ? 'Sending...' : ui.sendQuestionBtn || 'Send Question'}</span>
-                    </button>
-                  </InlineEditField>
-                </VisualEditable>
+                    {submitting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Send className="h-4 w-4" />
+                    )}
+                    <span>{submitting ? t.labels.sending : ui.sendQuestionBtn || 'Send Question'}</span>
+                  </button>
+                </InlineEditField>
               </form>
             </Card>
-          </VisualEditable>
+          </EditableItemFrame>
 
           {/* Factual Quick Answers Strictly From Config */}
-          <VisualEditable id="questions-facts-card" label="Property Facts Card">
+          <EditableItemFrame
+            id="questions-facts-card"
+            kind="card"
+            label={ui.propertyFactsHeading || 'Property Facts'}
+            tab="questions"
+            sectionKey="main"
+            clipboardPayload={{
+              kind: 'text',
+              title: ui.propertyFactsHeading || 'Property Facts',
+              body: content.address,
+            }}
+          >
             <Card className="space-y-4">
               <div className="flex items-center gap-2.5">
                 <EditableIcon
@@ -194,54 +226,58 @@ export default function QuestionsTab() {
                   defaultSize={18}
                   defaultBoxWidth={34}
                   defaultBoxHeight={34}
-                  defaultBg="#EDF3ED"
                 />
                 <InlineEditField
                   value={ui.propertyFactsHeading || 'Property Facts'}
                   label="Edit Property Facts heading"
                   onSave={(val) => updateUiCopy('propertyFactsHeading', val)}
                 >
-                  <h2 className="text-xl font-semibold text-[#1F2937]">
+                  <h2 className="text-xl font-semibold text-[#F5EBDD]">
                     {ui.propertyFactsHeading || 'Property Facts'}
                   </h2>
                 </InlineEditField>
               </div>
 
-              <dl className="divide-y divide-[#E6E3DC] text-sm">
+              <dl className="divide-y divide-[rgba(227,182,91,0.22)] text-sm">
                 <div className="py-3 first:pt-0">
-                  <dt className="font-semibold text-[#1F2937]">Location</dt>
-                  <dd className="text-[#52606D] mt-0.5">
+                  <dt className="font-semibold text-[#F6DFA4]">{t.labels.locationFact}</dt>
+                  <dd className="text-[#D8C7B1] mt-0.5">
                     <InlineEditField
                       value={content.address}
                       label="Edit address"
-                      onSave={(val) => updateDraft((draft) => ({ ...draft, address: val }))}
+                      onSave={(val) =>
+                        updateLocalized((target) => ({ ...target, address: val }))
+                      }
                     >
                       <span>{content.address}</span>
                     </InlineEditField>
                   </dd>
                 </div>
                 <div className="py-3">
-                  <dt className="font-semibold text-[#1F2937]">Food &amp; Kitchen</dt>
-                  <dd className="text-[#52606D] mt-0.5">
-                    {content.guestCare?.[0]} · From ₹{mealPricing.effectivePrice}/plate ({content.meals?.note}).
+                  <dt className="font-semibold text-[#F6DFA4]">{t.labels.foodKitchenFact}</dt>
+                  <dd className="text-[#D8C7B1] mt-0.5">
+                    {content.guestCare?.[0]} · ₹{formatInr(mealPricing.effectivePrice)}
+                    {t.labels.perPlate} ({content.meals?.note})
                   </dd>
                 </div>
                 <div className="py-3">
-                  <dt className="font-semibold text-[#1F2937]">Power &amp; Climate</dt>
-                  <dd className="text-[#52606D] mt-0.5">
+                  <dt className="font-semibold text-[#F6DFA4]">{t.labels.powerClimateFact}</dt>
+                  <dd className="text-[#D8C7B1] mt-0.5">
                     {[content.highlights?.[3], content.highlights?.[5], content.highlights?.[6]]
                       .filter(Boolean)
                       .join(' · ')}
                   </dd>
                 </div>
                 <div className="py-3 last:pb-0">
-                  <dt className="font-semibold text-[#1F2937]">Booking Advance</dt>
-                  <dd className="text-[#52606D] mt-0.5">
+                  <dt className="font-semibold text-[#F6DFA4]">{t.labels.bookingAdvanceFact}</dt>
+                  <dd className="text-[#D8C7B1] mt-0.5">
                     <InlineEditField
                       value={content.advanceBanner}
                       multiline
                       label="Edit booking advance note"
-                      onSave={(val) => updateDraft((draft) => ({ ...draft, advanceBanner: val }))}
+                      onSave={(val) =>
+                        updateLocalized((target) => ({ ...target, advanceBanner: val }))
+                      }
                       className="w-full"
                     >
                       <span>{content.advanceBanner}</span>
@@ -250,57 +286,12 @@ export default function QuestionsTab() {
                 </div>
               </dl>
             </Card>
-          </VisualEditable>
+          </EditableItemFrame>
         </div>
-      ),
-    },
 
-    custom: {
-      label: 'Custom Sections & Photos',
-      render: () => (
-        <div className="space-y-6">
-          <SectionPhotosBlock tab="questions" />
-          <CustomSectionsBlock tab="questions" />
-        </div>
-      ),
-    },
-  };
-
-  return (
-    <div className="space-y-8">
-      <VisualEditable id="questions-hero" label="Questions Heading">
-        <section className="space-y-1.5">
-          <InlineEditField
-            value={ui.questionsHeading || t.tabHeadings.questions}
-            label="Edit Questions heading"
-            onSave={(val) => updateUiCopy('questionsHeading', val)}
-          >
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1F2937]">
-              {ui.questionsHeading || t.tabHeadings.questions}
-            </h1>
-          </InlineEditField>
-          <p className="text-sm text-[#52606D]">
-            {content.name} · {content.host}
-          </p>
-        </section>
-      </VisualEditable>
-
-      {order.map((secKey, idx) => {
-        const entry = sections[secKey];
-        if (!entry) return null;
-        return (
-          <EditableSectionWrapper
-            key={secKey}
-            label={entry.label}
-            canMoveUp={idx > 0}
-            canMoveDown={idx < order.length - 1}
-            onMoveUp={() => moveSection('questions', secKey, -1)}
-            onMoveDown={() => moveSection('questions', secKey, 1)}
-          >
-            {entry.render()}
-          </EditableSectionWrapper>
-        );
-      })}
+        <SectionPhotosBlock tab="questions" />
+        <CustomSectionsBlock tab="questions" />
+      </EditableSectionWrapper>
     </div>
   );
 }

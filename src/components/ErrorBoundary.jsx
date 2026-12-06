@@ -20,16 +20,16 @@ export default class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-dvh bg-[#FAF9F6] text-[#1F2937] flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-2xl border border-[#E6E3DC] bg-[#FFFFFF] p-6 space-y-4 text-center">
-            <h1 className="text-xl font-semibold text-[#1F2937]">Harish Ji Homestay</h1>
-            <p className="text-sm text-[#52606D] leading-relaxed">
+        <div className="min-h-dvh bg-[#1B120C] text-[#F5EBDD] flex items-center justify-center p-6">
+          <div className="max-w-md w-full rounded-2xl border border-[rgba(227,182,91,0.35)] bg-[rgba(43,28,18,0.85)] p-6 space-y-4 text-center shadow-2xl">
+            <h1 className="text-xl font-semibold text-[#F6DFA4]">Harish Ji Homestay</h1>
+            <p className="text-sm text-[#D8C7B1] leading-relaxed">
               We encountered a temporary issue loading this view. Please reload to continue.
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="min-h-[44px] px-5 py-2 rounded-xl bg-[#1E4620] text-white text-sm font-medium hover:bg-[#163618] cursor-pointer"
+              className="min-h-[44px] px-5 py-2 rounded-xl bg-[#E3B65B] text-[#1B120C] text-sm font-semibold hover:bg-[#F6DFA4] cursor-pointer"
             >
               Reload
             </button>

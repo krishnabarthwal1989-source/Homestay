@@ -1,6 +1,5 @@
-import { Check, Plus, Tag, SlidersHorizontal, RefreshCw, Loader2 } from 'lucide-react';
+import { Check, Tag, RefreshCw, Loader2 } from 'lucide-react';
 import { useSite } from '../context/SiteContext.jsx';
-import { useAdmin } from '../context/AdminContext.jsx';
 import homestayConfig from '../data/homestayConfig.js';
 import {
   formatInr,
@@ -9,85 +8,54 @@ import {
   getActivePublicOffers,
 } from '../utils/pricingEngine.js';
 import Card from '../components/Card.jsx';
-import InlineEditField, { ItemActionButtons } from '../components/InlineEditField.jsx';
+import InlineEditField from '../components/InlineEditField.jsx';
 import EditableSectionWrapper from '../components/EditableSectionWrapper.jsx';
 import CustomSectionsBlock from '../components/CustomSectionsBlock.jsx';
-import VisualEditable from '../components/VisualEditable.jsx';
 import EditableIcon from '../components/EditableIcon.jsx';
 import SectionPhotosBlock from '../components/SectionPhotosBlock.jsx';
-
-function reorderList(list, index, direction) {
-  const target = index + direction;
-  if (target < 0 || target >= list.length) return list;
-  const copy = [...list];
-  const temp = copy[index];
-  copy[index] = copy[target];
-  copy[target] = temp;
-  return copy;
-}
+import { EditableItemFrame } from '../components/SectionEditorControls.jsx';
 
 export default function RatesTab() {
   const {
     content,
     quizAnswers,
-    isEditingActive,
     updateDraft,
+    updateLocalized,
     updateUiCopy,
-    moveSection,
     loading,
     error,
     retrySync,
+    language,
     t,
   } = useSite();
-  const { openPanel } = useAdmin();
 
   const safeContent = content || homestayConfig;
   const ui = safeContent.uiCopy || homestayConfig.uiCopy;
-  const rooms = Array.isArray(safeContent.rooms) && safeContent.rooms.length > 0
-    ? safeContent.rooms
-    : homestayConfig.rooms;
+  const rooms =
+    Array.isArray(safeContent.rooms) && safeContent.rooms.length > 0
+      ? safeContent.rooms
+      : homestayConfig.rooms;
   const mealPricing = getEffectiveMealPrice(safeContent);
   const activeOffers = getActivePublicOffers(safeContent);
+  const isHi = language === 'hi';
 
-  const updateRoom = (roomIndex, updater) => {
+  const updateRoomNumeric = (roomIndex, updater) => {
     updateDraft((draft) => {
-      const rooms = Array.isArray(draft.rooms) ? draft.rooms.map((r) => ({ ...r })) : [];
-      if (rooms[roomIndex]) {
-        rooms[roomIndex] = updater(rooms[roomIndex]);
+      const nextRooms = Array.isArray(draft.rooms) ? draft.rooms.map((r) => ({ ...r })) : [];
+      if (nextRooms[roomIndex]) {
+        nextRooms[roomIndex] = updater(nextRooms[roomIndex]);
       }
-      return { ...draft, rooms };
+      return { ...draft, rooms: nextRooms };
     });
   };
 
-  const handleAddRoom = () => {
-    updateDraft((draft) => ({
-      ...draft,
-      rooms: [
-        ...(draft.rooms || []),
-        {
-          type: `room-${Date.now()}`,
-          label: 'New Room Option',
-          count: 1,
-          price: 1500,
-          description: 'Add room description here.',
-          features: ['Room feature'],
-        },
-      ],
-    }));
-  };
-
-  const handleDuplicateRoom = (idx) => {
-    updateDraft((draft) => {
-      const rooms = [...(draft.rooms || [])];
-      const src = rooms[idx];
-      if (!src) return draft;
-      rooms.splice(idx + 1, 0, {
-        ...src,
-        type: `${src.type || 'room'}-${Date.now()}`,
-        label: `${src.label} (Copy)`,
-        features: [...(src.features || [])],
-      });
-      return { ...draft, rooms };
+  const updateRoomText = (roomIndex, updater) => {
+    updateLocalized((target) => {
+      const nextRooms = Array.isArray(target.rooms) ? target.rooms.map((r) => ({ ...r })) : [];
+      if (nextRooms[roomIndex]) {
+        nextRooms[roomIndex] = updater(nextRooms[roomIndex]);
+      }
+      return { ...target, rooms: nextRooms };
     });
   };
 
@@ -98,55 +66,26 @@ export default function RatesTab() {
     }));
   };
 
-  const handleMoveRoom = (idx, dir) => {
-    updateDraft((draft) => ({
-      ...draft,
-      rooms: reorderList(draft.rooms || [], idx, dir),
-    }));
-  };
-
-  const order =
+  const rawOrder =
     Array.isArray(safeContent.sectionOrder?.rates) && safeContent.sectionOrder.rates.length > 0
       ? safeContent.sectionOrder.rates
       : homestayConfig.sectionOrder.rates;
+  const order = rawOrder.filter((k) => k !== 'custom');
 
   const sections = {
     rooms: {
-      label: 'Room Tariff Cards',
       render: () => (
         <section aria-label="Room tariff cards" className="space-y-4">
-          {isEditingActive && (
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={handleAddRoom}
-                className="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl border border-[#1E4620]/30 bg-[#EDF3ED] px-3 py-1.5 text-xs font-medium text-[#1E4620] hover:bg-[#1E4620] hover:text-white transition-colors cursor-pointer"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>Add Room Card</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => openPanel('pricing')}
-                className="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl bg-[#1E4620] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#163618] transition-colors cursor-pointer"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                <span>Manage Dynamic Pricing</span>
-              </button>
-            </div>
-          )}
-
-          {/* Active seasonal / weekend / group / multi-day offers notice for visitors */}
           {activeOffers.length > 0 && (
             <Card tint className="space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#1E4620]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#E3B65B]">
                 <Tag className="h-3.5 w-3.5 shrink-0" />
-                <span>Currently Active Pricing &amp; Discounts</span>
+                <span>{isHi ? 'वर्तमान विशेष दरें' : 'Currently Active Pricing & Discounts'}</span>
               </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#1F2937]">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#F5EBDD]">
                 {activeOffers.map((offer, oIdx) => (
                   <span key={`${offer.title}-${oIdx}`}>
-                    <strong>{offer.title}:</strong> {offer.detail}
+                    <strong className="text-[#F6DFA4]">{offer.title}:</strong> {offer.detail}
                   </span>
                 ))}
               </div>
@@ -161,50 +100,49 @@ export default function RatesTab() {
               const safeCount = Number.isFinite(Number(room.count)) ? Number(room.count) : 1;
               const safeFeatures = Array.isArray(room.features) ? room.features : [];
               return (
-                <VisualEditable
+                <EditableItemFrame
                   key={room.type || `room-${idx}`}
                   id={`rates-room-card-${room.type || idx}`}
+                  kind="card"
                   label={safeLabel}
+                  tab="rates"
+                  sectionKey="rooms"
+                  clipboardPayload={{
+                    kind: 'text',
+                    title: `${safeLabel} — ₹${formatInr(rate.effectivePrice)}`,
+                    body: room.description || '',
+                  }}
+                  onDelete={() => handleDeleteRoom(idx)}
                 >
                   <Card className="flex flex-col justify-between gap-5 h-full">
                     <div className="space-y-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="space-y-1 flex-1 min-w-0">
-                          <InlineEditField
-                            value={safeCount}
-                            type="number"
-                            label={`Edit room count for ${safeLabel}`}
-                            onSave={(val) => updateRoom(idx, (r) => ({ ...r, count: Number(val) }))}
-                          >
-                            <p className="text-xs font-medium text-[#52606D] tabular-nums">
-                              {safeCount} {t?.labels?.roomsAvailable || 'rooms'}
-                            </p>
-                          </InlineEditField>
-                          <InlineEditField
-                            value={safeLabel}
-                            label={`Edit room name ${idx + 1}`}
-                            onSave={(val) => updateRoom(idx, (r) => ({ ...r, label: val }))}
-                            className="w-full"
-                          >
-                            <h2 className="text-xl font-semibold text-[#1F2937]">{safeLabel}</h2>
-                          </InlineEditField>
-                        </div>
-
-                        <ItemActionButtons
-                          disableUp={idx === 0}
-                          disableDown={idx === rooms.length - 1}
-                          onMoveUp={() => handleMoveRoom(idx, -1)}
-                          onMoveDown={() => handleMoveRoom(idx, 1)}
-                          onDuplicate={() => handleDuplicateRoom(idx)}
-                          onDelete={() => handleDeleteRoom(idx)}
-                        />
+                      <div className="space-y-1">
+                        <InlineEditField
+                          value={safeCount}
+                          type="number"
+                          label={`Edit room count for ${safeLabel}`}
+                          onSave={(val) =>
+                            updateRoomNumeric(idx, (r) => ({ ...r, count: Number(val) }))
+                          }
+                        >
+                          <p className="text-xs font-medium text-[#D8C7B1] tabular-nums">
+                            {safeCount} {t?.labels?.roomsAvailable || 'rooms'}
+                          </p>
+                        </InlineEditField>
+                        <InlineEditField
+                          value={safeLabel}
+                          label={`Edit room name ${idx + 1}`}
+                          onSave={(val) => updateRoomText(idx, (r) => ({ ...r, label: val }))}
+                          className="w-full"
+                        >
+                          <h2 className="text-xl font-semibold text-[#F5EBDD]">{safeLabel}</h2>
+                        </InlineEditField>
                       </div>
 
-                      {/* Large Pine Green Dynamic Price with Base Price Inline Edit */}
                       <div className="space-y-1">
                         <div className="flex items-baseline gap-1.5 flex-wrap">
                           {rate.isAdjusted && (
-                            <span className="text-base text-[#52606D] line-through tabular-nums">
+                            <span className="text-base text-[#D8C7B1]/70 line-through tabular-nums">
                               ₹{formatInr(rate.basePrice)}
                             </span>
                           )}
@@ -213,118 +151,78 @@ export default function RatesTab() {
                             type="number"
                             label={`Edit base rate for ${safeLabel}`}
                             onSave={(val) =>
-                              updateRoom(idx, (r) => ({ ...r, price: Number(val) }))
+                              updateRoomNumeric(idx, (r) => ({ ...r, price: Number(val) }))
                             }
                           >
-                            <span className="text-3xl sm:text-4xl font-semibold text-[#1E4620] tabular-nums">
+                            <span className="text-3xl sm:text-4xl font-semibold text-[#F6DFA4] tabular-nums">
                               ₹{formatInr(rate.effectivePrice)}
                             </span>
                           </InlineEditField>
-                          <span className="text-sm text-[#52606D]">
+                          <span className="text-sm text-[#D8C7B1]">
                             {t?.labels?.perNight || '/ night'}
                           </span>
                         </div>
                         {Array.isArray(rate.appliedLabels) && rate.appliedLabels.length > 0 && (
-                          <p className="text-xs font-medium text-[#1E4620]">
-                            Applied: {rate.appliedLabels.join(' · ')}
+                          <p className="text-xs font-medium text-[#E3B65B]">
+                            {rate.appliedLabels.join(' · ')}
                           </p>
                         )}
                       </div>
 
-                      {/* Room Description */}
-                      <div className="text-sm text-[#52606D] leading-relaxed">
+                      <div className="text-sm text-[#D8C7B1] leading-relaxed">
                         <InlineEditField
                           value={room.description || ''}
                           multiline
                           allowEmpty
                           label={`Edit description for ${safeLabel}`}
-                          onSave={(val) => updateRoom(idx, (r) => ({ ...r, description: val }))}
+                          onSave={(val) =>
+                            updateRoomText(idx, (r) => ({ ...r, description: val }))
+                          }
                           className="w-full"
                         >
                           <p>{room.description || ''}</p>
                         </InlineEditField>
                       </div>
 
-                      {/* Room Features List */}
-                      <ul className="space-y-2 pt-2 border-t border-[#E6E3DC]">
+                      <ul className="space-y-2 pt-2 border-t border-[rgba(227,182,91,0.22)]">
                         {safeFeatures.map((feature, fIdx) => (
                           <li
                             key={`room-${idx}-feat-${fIdx}`}
-                            className="flex items-start justify-between gap-2 text-sm text-[#1F2937]"
+                            className="flex items-start gap-2.5 text-sm text-[#F5EBDD]"
                           >
-                            <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                              <Check className="h-4 w-4 text-[#1E4620] shrink-0 mt-0.5" />
-                              <InlineEditField
-                                value={feature}
-                                label={`Edit room feature ${fIdx + 1}`}
-                                onSave={(val) =>
-                                  updateRoom(idx, (r) => {
-                                    const feats = [...(r.features || [])];
-                                    feats[fIdx] = val;
-                                    return { ...r, features: feats };
-                                  })
-                                }
-                                className="w-full"
-                              >
-                                <span>{feature}</span>
-                              </InlineEditField>
-                            </div>
-                            <ItemActionButtons
-                              disableUp={fIdx === 0}
-                              disableDown={fIdx === safeFeatures.length - 1}
-                              onMoveUp={() =>
-                                updateRoom(idx, (r) => ({
-                                  ...r,
-                                  features: reorderList(r.features || [], fIdx, -1),
-                                }))
+                            <Check className="h-4 w-4 text-[#E3B65B] shrink-0 mt-0.5" />
+                            <InlineEditField
+                              value={feature}
+                              label={`Edit room feature ${fIdx + 1}`}
+                              onSave={(val) =>
+                                updateRoomText(idx, (r) => {
+                                  const feats = [...(r.features || [])];
+                                  feats[fIdx] = val;
+                                  return { ...r, features: feats };
+                                })
                               }
-                              onMoveDown={() =>
-                                updateRoom(idx, (r) => ({
-                                  ...r,
-                                  features: reorderList(r.features || [], fIdx, 1),
-                                }))
-                              }
-                              onDelete={() =>
-                                updateRoom(idx, (r) => ({
-                                  ...r,
-                                  features: (r.features || []).filter((_, i) => i !== fIdx),
-                                }))
-                              }
-                            />
+                              className="w-full"
+                            >
+                              <span>{feature}</span>
+                            </InlineEditField>
                           </li>
                         ))}
                       </ul>
-
-                      {isEditingActive && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateRoom(idx, (r) => ({
-                              ...r,
-                              features: [...(r.features || []), 'New room feature'],
-                            }))
-                          }
-                          className="min-h-[32px] inline-flex items-center gap-1 rounded-lg border border-dashed border-[#1E4620]/40 px-2.5 py-1 text-xs font-medium text-[#1E4620] hover:bg-[#EDF3ED] cursor-pointer"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                          <span>Add Room Feature</span>
-                        </button>
-                      )}
                     </div>
 
-                    <div className="pt-3 border-t border-[#E6E3DC]/70">
+                    <div className="pt-3 border-t border-[rgba(227,182,91,0.22)]">
                       <InlineEditField
                         value={ui.mealsBilledNote || 'Meals & shop billed separately'}
                         label="Edit meals note"
                         onSave={(val) => updateUiCopy('mealsBilledNote', val)}
                       >
-                        <p className="text-xs text-[#52606D]">
+                        <p className="text-xs text-[#D8C7B1]">
                           {ui.mealsBilledNote || 'Meals & shop billed separately'}
                         </p>
                       </InlineEditField>
                     </div>
                   </Card>
-                </VisualEditable>
+                </EditableItemFrame>
               );
             })}
           </div>
@@ -333,10 +231,20 @@ export default function RatesTab() {
     },
 
     tariffNote: {
-      label: 'Tariff Note',
       render: () => (
-        <VisualEditable id="rates-tariff-note" label="Tariff Note Card">
-          <section aria-label="Tariff note">
+        <section aria-label="Tariff note">
+          <EditableItemFrame
+            id="rates-tariff-note"
+            kind="card"
+            label={isHi ? 'दर सूचना' : 'Tariff Note'}
+            tab="rates"
+            sectionKey="tariffNote"
+            clipboardPayload={{
+              kind: 'text',
+              title: '',
+              body: safeContent.tariffNote || '',
+            }}
+          >
             <Card tint className="flex items-start gap-3">
               <EditableIcon
                 id="rates-info"
@@ -344,221 +252,250 @@ export default function RatesTab() {
                 defaultSize={18}
                 defaultBoxWidth={34}
                 defaultBoxHeight={34}
-                defaultBg="transparent"
               />
               <div className="flex-1 min-w-0">
                 <InlineEditField
                   value={safeContent.tariffNote || ''}
                   multiline
                   label="Edit tariff note"
-                  onSave={(val) => updateDraft((draft) => ({ ...draft, tariffNote: val }))}
+                  onSave={(val) =>
+                    updateLocalized((target) => ({ ...target, tariffNote: val }))
+                  }
                   className="w-full"
                 >
-                  <p className="text-sm sm:text-[15px] font-medium text-[#1E4620] leading-relaxed">
+                  <p className="text-sm sm:text-[15px] font-medium text-[#F6DFA4] leading-relaxed">
                     {safeContent.tariffNote}
                   </p>
                 </InlineEditField>
               </div>
             </Card>
-          </section>
-        </VisualEditable>
+          </EditableItemFrame>
+        </section>
       ),
     },
 
     foodShop: {
-      label: 'Food & Shop',
       render: () => (
-        <VisualEditable id="rates-food-shop" label="Food & Shop Section">
-          <section aria-labelledby="food-shop-heading" className="space-y-4">
-            <InlineEditField
-              value={ui.foodShopHeading || 'Food & Shop'}
-              label="Edit Food & Shop heading"
-              onSave={(val) => updateUiCopy('foodShopHeading', val)}
-            >
-              <h2 id="food-shop-heading" className="text-xl sm:text-2xl font-semibold text-[#1F2937]">
-                {ui.foodShopHeading || 'Food & Shop'}
-              </h2>
-            </InlineEditField>
+        <section aria-labelledby="food-shop-heading" className="space-y-4">
+          <InlineEditField
+            value={ui.foodShopHeading || 'Food & Shop'}
+            label="Edit Food & Shop heading"
+            onSave={(val) => updateUiCopy('foodShopHeading', val)}
+          >
+            <h2 id="food-shop-heading" className="text-xl sm:text-2xl font-semibold text-[#F5EBDD]">
+              {ui.foodShopHeading || 'Food & Shop'}
+            </h2>
+          </InlineEditField>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <VisualEditable id="rates-kitchen-card" label="Home Kitchen Card">
-                <Card className="space-y-2.5 h-full">
-                  <div className="flex items-center gap-2.5">
-                    <EditableIcon
-                      id="rates-kitchen"
-                      defaultIcon="Utensils"
-                      defaultSize={16}
-                      defaultBoxWidth={36}
-                      defaultBoxHeight={36}
-                    />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <EditableItemFrame
+              id="rates-kitchen-card"
+              kind="iconCard"
+              label={ui.homeKitchenTitle || 'Home Kitchen'}
+              tab="rates"
+              sectionKey="foodShop"
+              clipboardPayload={{
+                kind: 'iconCard',
+                icon: 'Utensils',
+                title: ui.homeKitchenTitle || 'Home Kitchen',
+                body: safeContent.meals?.note || '',
+              }}
+            >
+              <Card className="space-y-2.5 h-full">
+                <div className="flex items-center gap-2.5">
+                  <EditableIcon
+                    id="rates-kitchen"
+                    defaultIcon="Utensils"
+                    defaultSize={16}
+                    defaultBoxWidth={36}
+                    defaultBoxHeight={36}
+                  />
+                  <InlineEditField
+                    value={ui.homeKitchenTitle || 'Home Kitchen'}
+                    label="Edit Home Kitchen heading"
+                    onSave={(val) => updateUiCopy('homeKitchenTitle', val)}
+                  >
+                    <h3 className="text-base font-semibold text-[#F5EBDD] font-sans">
+                      {ui.homeKitchenTitle || 'Home Kitchen'}
+                    </h3>
+                  </InlineEditField>
+                </div>
+                <div className="text-sm text-[#D8C7B1] leading-relaxed tabular-nums space-y-1">
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span>{t?.labels?.mealsFrom || '100% pure-vegetarian, home-cooked, from'}</span>
+                    {mealPricing.isAdjusted && (
+                      <span className="line-through text-xs text-[#D8C7B1]/70">
+                        ₹{formatInr(mealPricing.basePrice)}
+                      </span>
+                    )}
                     <InlineEditField
-                      value={ui.homeKitchenTitle || 'Home Kitchen'}
-                      label="Edit Home Kitchen heading"
-                      onSave={(val) => updateUiCopy('homeKitchenTitle', val)}
-                    >
-                      <h3 className="text-base font-semibold text-[#1F2937] font-sans">
-                        {ui.homeKitchenTitle || 'Home Kitchen'}
-                      </h3>
-                    </InlineEditField>
-                  </div>
-                  <div className="text-sm text-[#52606D] leading-relaxed tabular-nums space-y-1">
-                    <div className="flex flex-wrap items-center gap-1">
-                      <span>{safeContent.meals?.veg ? '100% pure-vegetarian, home-cooked, ' : ''}from</span>
-                      {mealPricing.isAdjusted && (
-                        <span className="line-through text-xs">₹{formatInr(mealPricing.basePrice)}</span>
-                      )}
-                      <InlineEditField
-                        value={safeContent.meals?.fromPrice ?? 0}
-                        type="number"
-                        label="Edit base meal price"
-                        onSave={(val) =>
-                          updateDraft((draft) => ({
-                            ...draft,
-                            meals: { ...(draft.meals || {}), fromPrice: Number(val) },
-                          }))
-                        }
-                      >
-                        <strong className="text-[#1E4620]">
-                          ₹{formatInr(mealPricing.effectivePrice)}/plate
-                        </strong>
-                      </InlineEditField>
-                    </div>
-                    <InlineEditField
-                      value={safeContent.meals?.note || ''}
-                      label="Edit meal note"
+                      value={safeContent.meals?.fromPrice ?? 0}
+                      type="number"
+                      label="Edit base meal price"
                       onSave={(val) =>
                         updateDraft((draft) => ({
                           ...draft,
-                          meals: { ...(draft.meals || {}), note: val },
+                          meals: { ...(draft.meals || {}), fromPrice: Number(val) },
                         }))
                       }
-                      className="w-full"
                     >
-                      <p>{safeContent.meals?.note}</p>
-                    </InlineEditField>
-                  </div>
-                </Card>
-              </VisualEditable>
-
-              <VisualEditable id="rates-shop-card" label="Upstairs Shop Card">
-                <Card className="space-y-2.5 h-full">
-                  <div className="flex items-center gap-2.5">
-                    <EditableIcon
-                      id="rates-shop"
-                      defaultIcon="Store"
-                      defaultSize={16}
-                      defaultBoxWidth={36}
-                      defaultBoxHeight={36}
-                    />
-                    <InlineEditField
-                      value={ui.upstairsShopTitle || 'Upstairs Shop'}
-                      label="Edit Upstairs Shop heading"
-                      onSave={(val) => updateUiCopy('upstairsShopTitle', val)}
-                    >
-                      <h3 className="text-base font-semibold text-[#1F2937] font-sans">
-                        {ui.upstairsShopTitle || 'Upstairs Shop'}
-                      </h3>
+                      <strong className="text-[#F6DFA4]">
+                        ₹{formatInr(mealPricing.effectivePrice)}
+                        {t?.labels?.perPlate || '/plate'}
+                      </strong>
                     </InlineEditField>
                   </div>
                   <InlineEditField
-                    value={safeContent.meals?.shopNote || ''}
-                    multiline
-                    label="Edit shop note"
+                    value={safeContent.meals?.note || ''}
+                    label="Edit meal note"
                     onSave={(val) =>
-                      updateDraft((draft) => ({
-                        ...draft,
-                        meals: { ...(draft.meals || {}), shopNote: val },
+                      updateLocalized((target) => ({
+                        ...target,
+                        meals: { ...(target.meals || {}), note: val },
                       }))
                     }
                     className="w-full"
                   >
-                    <p className="text-sm text-[#52606D] leading-relaxed">
-                      {safeContent.meals?.shopNote}
-                    </p>
+                    <p>{safeContent.meals?.note}</p>
                   </InlineEditField>
-                </Card>
-              </VisualEditable>
-            </div>
-          </section>
-        </VisualEditable>
+                </div>
+              </Card>
+            </EditableItemFrame>
+
+            <EditableItemFrame
+              id="rates-shop-card"
+              kind="iconCard"
+              label={ui.upstairsShopTitle || 'Upstairs Shop'}
+              tab="rates"
+              sectionKey="foodShop"
+              clipboardPayload={{
+                kind: 'iconCard',
+                icon: 'Home',
+                title: ui.upstairsShopTitle || 'Upstairs Shop',
+                body: safeContent.meals?.shopNote || '',
+              }}
+            >
+              <Card className="space-y-2.5 h-full">
+                <div className="flex items-center gap-2.5">
+                  <EditableIcon
+                    id="rates-shop"
+                    defaultIcon="Store"
+                    defaultSize={16}
+                    defaultBoxWidth={36}
+                    defaultBoxHeight={36}
+                  />
+                  <InlineEditField
+                    value={ui.upstairsShopTitle || 'Upstairs Shop'}
+                    label="Edit Upstairs Shop heading"
+                    onSave={(val) => updateUiCopy('upstairsShopTitle', val)}
+                  >
+                    <h3 className="text-base font-semibold text-[#F5EBDD] font-sans">
+                      {ui.upstairsShopTitle || 'Upstairs Shop'}
+                    </h3>
+                  </InlineEditField>
+                </div>
+                <InlineEditField
+                  value={safeContent.meals?.shopNote || ''}
+                  multiline
+                  label="Edit shop note"
+                  onSave={(val) =>
+                    updateLocalized((target) => ({
+                      ...target,
+                      meals: { ...(target.meals || {}), shopNote: val },
+                    }))
+                  }
+                  className="w-full"
+                >
+                  <p className="text-sm text-[#D8C7B1] leading-relaxed">
+                    {safeContent.meals?.shopNote}
+                  </p>
+                </InlineEditField>
+              </Card>
+            </EditableItemFrame>
+          </div>
+        </section>
       ),
     },
 
     advanceBanner: {
-      label: 'Advance Payment Banner',
       render: () => (
-        <VisualEditable id="rates-advance-banner" label="Advance Banner">
-          <section aria-label="Advance payment notice">
-            <div className="rounded-2xl bg-[#1E4620] text-white px-5 py-5 sm:px-7 sm:py-6 text-center">
+        <section aria-label="Advance payment notice" className="space-y-6">
+          <EditableItemFrame
+            id="rates-advance-banner"
+            kind="card"
+            label={isHi ? 'अग्रिम भुगतान सूचना' : 'Advance Banner'}
+            tab="rates"
+            sectionKey="advanceBanner"
+            clipboardPayload={{
+              kind: 'text',
+              title: '',
+              body: safeContent.advanceBanner || '',
+            }}
+          >
+            <div className="rounded-2xl border border-[rgba(227,182,91,0.55)] bg-[rgba(227,182,91,0.16)] backdrop-blur-[12px] text-[#F6DFA4] px-5 py-5 sm:px-7 sm:py-6 text-center shadow-[0_8px_28px_rgba(227,182,91,0.12)]">
               <InlineEditField
                 value={safeContent.advanceBanner || ''}
                 multiline
                 label="Edit advance payment banner"
-                onSave={(val) => updateDraft((draft) => ({ ...draft, advanceBanner: val }))}
+                onSave={(val) =>
+                  updateLocalized((target) => ({ ...target, advanceBanner: val }))
+                }
                 className="w-full justify-center"
-                buttonClassName="bg-white/15 border-white/30 text-white hover:bg-white hover:text-[#1E4620]"
               >
-                <p className="text-sm sm:text-base font-bold leading-relaxed text-white">
+                <p className="text-sm sm:text-base font-bold leading-relaxed text-[#F6DFA4]">
                   {safeContent.advanceBanner}
                 </p>
               </InlineEditField>
             </div>
-          </section>
-        </VisualEditable>
-      ),
-    },
+          </EditableItemFrame>
 
-    custom: {
-      label: 'Custom Sections & Photos',
-      render: () => (
-        <div className="space-y-6">
           <SectionPhotosBlock tab="rates" />
           <CustomSectionsBlock tab="rates" />
-        </div>
+        </section>
       ),
     },
   };
 
   return (
     <div className="space-y-8">
-      <VisualEditable id="rates-hero" label="Rates Heading">
-        <section className="space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <InlineEditField
-              value={ui.ratesHeading || t?.tabHeadings?.rates || 'Direct Owner Tariff'}
-              label="Edit Rates heading"
-              onSave={(val) => updateUiCopy('ratesHeading', val)}
-            >
-              <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1F2937]">
-                {ui.ratesHeading || t?.tabHeadings?.rates || 'Direct Owner Tariff'}
-              </h1>
-            </InlineEditField>
+      <section className="space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <InlineEditField
+            value={ui.ratesHeading || t?.tabHeadings?.rates || 'Direct Owner Tariff'}
+            label="Edit Rates heading"
+            onSave={(val) => updateUiCopy('ratesHeading', val)}
+          >
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#F5EBDD]">
+              {ui.ratesHeading || t?.tabHeadings?.rates || 'Direct Owner Tariff'}
+            </h1>
+          </InlineEditField>
 
-            {loading && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-[#52606D]">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1E4620]" />
-                <span>Syncing live rates...</span>
-              </span>
-            )}
-          </div>
-          <p className="text-sm text-[#52606D]">
-            {safeContent.name} · {safeContent.host}
-          </p>
-        </section>
-      </VisualEditable>
+          {loading && (
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#D8C7B1]">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#E3B65B]" />
+              <span>{isHi ? 'दरें लोड हो रही हैं...' : 'Syncing live rates...'}</span>
+            </span>
+          )}
+        </div>
+        <p className="text-sm text-[#D8C7B1]">
+          {safeContent.name} · {t?.labels?.hostedBy || 'Hosted by'} {safeContent.host}
+        </p>
+      </section>
 
       {error && (
         <Card tint className="flex flex-wrap items-center justify-between gap-3 py-3.5">
-          <p className="text-xs sm:text-sm text-[#1E4620]">
-            Showing saved homestay rates while live updates reconnect.
+          <p className="text-xs sm:text-sm text-[#F6DFA4]">
+            {isHi
+              ? 'सहेजी गई दरें दिखाई जा रही हैं।'
+              : 'Showing saved homestay rates while live updates reconnect.'}
           </p>
           <button
             type="button"
             onClick={retrySync}
-            className="min-h-[36px] inline-flex items-center gap-1.5 rounded-xl bg-[#1E4620] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#163618] cursor-pointer"
+            className="min-h-[48px] inline-flex items-center gap-1.5 rounded-xl bg-[#E3B65B] px-4 py-2 text-sm font-semibold text-[#1B120C] hover:bg-[#F6DFA4] cursor-pointer"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
-            <span>Retry</span>
+            <RefreshCw className="h-4 w-4" />
+            <span>{isHi ? 'पुनः प्रयास करें' : 'Retry'}</span>
           </button>
         </Card>
       )}
@@ -569,11 +506,9 @@ export default function RatesTab() {
         return (
           <EditableSectionWrapper
             key={secKey}
-            label={entry.label}
-            canMoveUp={idx > 0}
-            canMoveDown={idx < order.length - 1}
-            onMoveUp={() => moveSection('rates', secKey, -1)}
-            onMoveDown={() => moveSection('rates', secKey, 1)}
+            tab="rates"
+            sectionKey={secKey}
+            showTopPaste={idx === 0}
           >
             {entry.render()}
           </EditableSectionWrapper>
