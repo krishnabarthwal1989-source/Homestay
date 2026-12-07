@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #F1E4CD;
-  --color-surface: #FBF4E6;
+  --color-canvas: #DDF0F9;
+  --color-surface: #FCFDF9;
   --color-brown: #8B5E34;
   --color-gold: #E2B84D;
-  --color-ink: #3A2817;
-  --color-ink-muted: #6B5136;
-  --color-hairline: #D9BF93;
+  --color-ink: #2C241B;
+  --color-ink-muted: #564A3D;
+  --color-hairline: #C7D9C8;
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
   html {
-    background-color: #F1E4CD;
-    color: #3A2817;
+    background-color: #DDF0F9;
+    color: #2C241B;
     color-scheme: light;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
@@ -24,8 +24,8 @@
   body {
     margin: 0;
     min-height: 100dvh;
-    background-color: #F1E4CD;
-    color: #3A2817;
+    background-color: #DDF0F9;
+    color: #2C241B;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
@@ -43,60 +43,165 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Slow, very soft light glow blob drift (opacity 0.35-0.5, 30-40s, transform & opacity only) */
-@keyframes hjh-blob-gold {
+/* Isolate full-page backdrop paint/layout from scrolling foreground content */
+.hjh-backdrop {
+  contain: strict;
+}
+
+/* Subtle natural breathing parallax on the photographic Himalayan vista */
+@keyframes hjh-scenery-drift {
   0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.4;
+    transform: translate3d(0%, 0%, 0) scale(1.04);
   }
   50% {
-    transform: translate3d(5vw, 4vh, 0) scale(1.07);
-    opacity: 0.49;
+    transform: translate3d(-1.1%, -0.6%, 0) scale(1.08);
   }
 }
 
-@keyframes hjh-blob-peach {
+/* Flowing wave-like colour atmosphere (Light Blue, Light Yellow, Soft Green) */
+@keyframes hjh-wave-sweep {
   0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1.03);
-    opacity: 0.38;
-  }
-  50% {
-    transform: translate3d(-6vw, 5vh, 0) scale(0.96);
-    opacity: 0.47;
-  }
-}
-
-@keyframes hjh-blob-caramel {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(-5%, -2%, 0) rotate(0deg) scale(1.04);
     opacity: 0.42;
   }
   50% {
-    transform: translate3d(4vw, -5vh, 0) scale(1.06);
-    opacity: 0.36;
+    transform: translate3d(5%, 3%, 0) rotate(2deg) scale(1.09);
+    opacity: 0.56;
   }
 }
 
-.hjh-blob-1 {
-  animation: hjh-blob-gold 32s ease-in-out infinite;
+@keyframes hjh-wave-blue {
+  0%, 100% {
+    transform: translate3d(-4vw, 0vh, 0) scale(1, 1);
+    opacity: 0.52;
+  }
+  50% {
+    transform: translate3d(5vw, 3vh, 0) scale(1.06, 0.94);
+    opacity: 0.68;
+  }
+}
+
+@keyframes hjh-wave-yellow {
+  0%, 100% {
+    transform: translate3d(3vw, -2vh, 0) scale(1.02, 0.98);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translate3d(-6vw, 4vh, 0) scale(0.96, 1.07);
+    opacity: 0.68;
+  }
+}
+
+@keyframes hjh-wave-green {
+  0%, 100% {
+    transform: translate3d(-3vw, 2vh, 0) scale(1, 1.02);
+    opacity: 0.46;
+  }
+  50% {
+    transform: translate3d(5vw, -3vh, 0) scale(1.06, 0.95);
+    opacity: 0.62;
+  }
+}
+
+/* Gently glowing soft morning sunlight */
+@keyframes hjh-sun-glow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.97);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(-1.5vw, 1vh, 0) scale(1.08);
+    opacity: 0.8;
+  }
+}
+
+/* Continuous seamless horizontal cloud & valley mist drift (GPU transform only) */
+@keyframes hjh-cloud-drift {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes hjh-mist-drift {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.hjh-scenery-drift {
+  animation: hjh-scenery-drift 54s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hjh-wave-sweep {
+  animation: hjh-wave-sweep 34s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
-.hjh-blob-2 {
-  animation: hjh-blob-peach 36s ease-in-out infinite;
+.hjh-wave-blue {
+  animation: hjh-wave-blue 30s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
-.hjh-blob-3 {
-  animation: hjh-blob-caramel 40s ease-in-out infinite;
+.hjh-wave-yellow {
+  animation: hjh-wave-yellow 36s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
+.hjh-wave-green {
+  animation: hjh-wave-green 42s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.hjh-sun-glow {
+  animation: hjh-sun-glow 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.hjh-cloud-track-fast {
+  animation: hjh-cloud-drift 95s linear infinite;
+  will-change: transform;
+}
+
+.hjh-cloud-track-slow {
+  animation: hjh-cloud-drift 145s linear infinite;
+  animation-delay: -52s;
+  will-change: transform;
+}
+
+.hjh-mist-track {
+  animation: hjh-mist-drift 88s linear infinite;
+  animation-delay: -28s;
+  will-change: transform;
+}
+
+/* Soft readability lift for page headings floating directly over the live mountain sky */
+.hjh-sky-heading {
+  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.88), 0 0 2px rgba(255, 255, 255, 0.92);
+}
+
+/* Respect reduced-motion accessibility settings */
 @media (prefers-reduced-motion: reduce) {
-  .hjh-blob-1,
-  .hjh-blob-2,
-  .hjh-blob-3 {
-    animation: none;
-    opacity: 0.4;
+  .hjh-scenery-drift,
+  .hjh-wave-sweep,
+  .hjh-wave-blue,
+  .hjh-wave-yellow,
+  .hjh-wave-green,
+  .hjh-sun-glow,
+  .hjh-cloud-track-fast,
+  .hjh-cloud-track-slow,
+  .hjh-mist-track {
+    animation: none !important;
+    will-change: auto;
+  }
+
+  .hjh-scenery-drift {
+    transform: scale(1.03);
   }
 }

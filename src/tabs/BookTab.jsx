@@ -281,7 +281,7 @@ export default function BookTab() {
                       id="book-room-select"
                       value={selectedRoom}
                       onChange={(e) => setSelectedRoom(e.target.value)}
-                      className="w-full min-h-[48px] rounded-xl border border-[#D9BF93] bg-[#FFFBF2] px-3.5 py-2 text-sm text-[#3A2817] focus:border-[#8B5E34] focus:outline-none"
+                      className="w-full min-h-[48px] rounded-xl border border-[#C7DEC9] bg-white/85 px-3.5 py-2 text-sm text-[#2C241B] focus:border-[#8B5E34] focus:bg-white focus:outline-none"
                     >
                       {(content.rooms || []).map((room, rIdx) => {
                         const rate = getEffectiveRoomPrice(room, content, {
@@ -292,7 +292,7 @@ export default function BookTab() {
                           <option
                             key={room.type || rIdx}
                             value={room.label}
-                            className="bg-[#FBF4E6] text-[#3A2817]"
+                            className="bg-white text-[#2C241B]"
                           >
                             {room.label} — ₹{formatInr(rate.effectivePrice)}
                             {t.labels.perNight}
@@ -313,22 +313,22 @@ export default function BookTab() {
                       id="book-duration-select"
                       value={nights}
                       onChange={(e) => setNights(e.target.value)}
-                      className="w-full min-h-[48px] rounded-xl border border-[#D9BF93] bg-[#FFFBF2] px-3.5 py-2 text-sm text-[#3A2817] focus:border-[#8B5E34] focus:outline-none"
+                      className="w-full min-h-[48px] rounded-xl border border-[#C7DEC9] bg-white/85 px-3.5 py-2 text-sm text-[#2C241B] focus:border-[#8B5E34] focus:bg-white focus:outline-none"
                     >
-                      <option value="1 Night" className="bg-[#FBF4E6] text-[#3A2817]">
+                      <option value="1 Night" className="bg-white text-[#2C241B]">
                         {t.labels.night1}
                       </option>
-                      <option value="2–3 Nights" className="bg-[#FBF4E6] text-[#3A2817]">
+                      <option value="2–3 Nights" className="bg-white text-[#2C241B]">
                         {t.labels.nights23}
                       </option>
-                      <option value="Long Stay" className="bg-[#FBF4E6] text-[#3A2817]">
+                      <option value="Long Stay" className="bg-white text-[#2C241B]">
                         {t.labels.longStay}
                       </option>
                     </select>
                   </div>
 
-                  <div className="rounded-xl bg-[#F5E9D4] border border-[#D9BF93] p-3.5">
-                    <pre className="text-xs sm:text-sm font-sans text-[#3A2817] whitespace-pre-wrap leading-relaxed">
+                  <div className="rounded-xl bg-white/75 border border-[#D4E4D6] p-3.5">
+                    <pre className="text-xs sm:text-sm font-sans text-[#2C241B] whitespace-pre-wrap leading-relaxed">
                       {inquiryMessage}
                     </pre>
                   </div>
@@ -387,11 +387,11 @@ export default function BookTab() {
           label="Edit Book heading"
           onSave={(val) => updateUiCopy('bookHeading', val)}
         >
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#3A2817]">
+          <h1 className="hjh-sky-heading text-3xl sm:text-4xl font-semibold tracking-tight text-[#2C241B]">
             {ui.bookHeading || t.tabHeadings.book}
           </h1>
         </InlineEditField>
-        <p className="text-sm text-[#6B5136]">
+        <p className="hjh-sky-heading text-sm font-medium text-[#3A3026]">
           {content.name} · {t.labels.hostedBy} {content.host}
         </p>
       </section>

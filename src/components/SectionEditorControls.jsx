@@ -156,7 +156,7 @@ export function PasteHereSpot({ tab, placementKey }) {
       <button
         type="button"
         onClick={handlePaste}
-        className="w-full min-h-[48px] rounded-2xl border-2 border-dashed border-[#8B5E34]/65 bg-[#FBF4E6] px-4 py-2.5 text-base font-semibold text-[#8B5E34] inline-flex items-center justify-center gap-2 hover:bg-[#8B5E34] hover:text-[#FBF4E6] transition-colors cursor-pointer"
+        className="w-full min-h-[48px] rounded-2xl border-2 border-dashed border-[#8B5E34]/65 bg-[#FCFDF9]/82 backdrop-blur-md px-4 py-2.5 text-base font-semibold text-[#8B5E34] inline-flex items-center justify-center gap-2 hover:bg-[#8B5E34] hover:text-[#FCFDF9] transition-colors cursor-pointer"
       >
         <ClipboardPaste className="h-5 w-5 shrink-0" />
         <span>
@@ -249,7 +249,7 @@ export function PlacedBlocksList({ tab, placementKey }) {
             >
               <div className="space-y-2">
                 <div
-                  className={`relative overflow-hidden border border-[#D9BF93] bg-[#FBF4E6] ${
+                  className={`relative overflow-hidden border border-white/80 bg-[#FCFDF9]/80 backdrop-blur-md ${
                     block.shape === 'circle' ? 'aspect-square rounded-full' : `aspect-[4/3] ${shapeClass}`
                   }`}
                 >
@@ -446,13 +446,13 @@ export function SectionEndControls({ tab, sectionKey }) {
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="min-h-[48px] inline-flex items-center gap-2 rounded-xl border-2 border-dotted border-[#8B5E34]/60 bg-[#FBF4E6] px-5 py-2.5 text-base font-semibold text-[#8B5E34] hover:bg-[#F5E9D4] transition-colors cursor-pointer"
+              className="min-h-[48px] inline-flex items-center gap-2 rounded-xl border-2 border-dotted border-[#8B5E34]/60 bg-[#FCFDF9]/82 backdrop-blur-md px-5 py-2.5 text-base font-semibold text-[#8B5E34] hover:bg-white transition-colors cursor-pointer"
             >
               <Plus className="h-5 w-5" />
               <span>{isHi ? '+ जोड़ें' : '+ Add'}</span>
             </button>
           ) : (
-            <div className="rounded-2xl border border-[#D9BF93] bg-[#FBF4E6] p-3 shadow-md space-y-2.5">
+            <div className="rounded-2xl border border-white/80 bg-[#FCFDF9]/88 backdrop-blur-md p-3 shadow-md space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-[#8B5E34]">
                   {isHi ? 'क्या जोड़ना है?' : 'Add to this section'}

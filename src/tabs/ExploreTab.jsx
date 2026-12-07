@@ -186,7 +186,7 @@ export default function ExploreTab() {
           >
             <h2
               id="property-layout-heading"
-              className="text-xl sm:text-2xl font-semibold text-[#3A2817]"
+              className="hjh-sky-heading text-xl sm:text-2xl font-semibold text-[#2C241B]"
             >
               {ui.propertyLayoutHeading || 'Property Layout'}
             </h2>
@@ -266,7 +266,7 @@ export default function ExploreTab() {
           >
             <h2
               id="highlights-heading"
-              className="text-xl sm:text-2xl font-semibold text-[#3A2817]"
+              className="hjh-sky-heading text-xl sm:text-2xl font-semibold text-[#2C241B]"
             >
               {ui.highlightsHeading || 'Highlights'}
             </h2>
@@ -291,7 +291,7 @@ export default function ExploreTab() {
                   }}
                   onDelete={() => handleHighlightDelete(idx)}
                 >
-                  <div className="rounded-2xl border border-[#D9BF93] bg-[#FBF4E6] shadow-[0_4px_16px_rgba(58,40,23,0.06)] hover:border-[#C5A26E] hover:shadow-[0_6px_20px_rgba(139,94,52,0.1)] transition-all p-4 flex items-center gap-3 h-full">
+                  <div className="rounded-2xl border border-white/75 bg-[#FCFDF9]/80 backdrop-blur-md shadow-[0_6px_20px_rgba(32,54,44,0.08)] hover:border-[#B6D4BC] hover:bg-[#FCFDF9]/88 hover:shadow-[0_8px_24px_rgba(32,54,44,0.12)] transition-all p-4 flex items-center gap-3 h-full">
                     <EditableIcon
                       id={`highlight-${idx}`}
                       defaultIcon={iconName}
@@ -330,7 +330,7 @@ export default function ExploreTab() {
           >
             <h2
               id="photos-heading"
-              className="text-xl sm:text-2xl font-semibold text-[#3A2817]"
+              className="hjh-sky-heading text-xl sm:text-2xl font-semibold text-[#2C241B]"
             >
               {ui.photosHeading || t.labels.ownerPhotosHeading}
             </h2>
@@ -364,12 +364,12 @@ export default function ExploreTab() {
           label="Edit homestay name"
           onSave={(val) => updateLocalized((target) => ({ ...target, name: val }))}
         >
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#3A2817]">
+          <h1 className="hjh-sky-heading text-3xl sm:text-4xl font-semibold tracking-tight text-[#2C241B]">
             {content.name}
           </h1>
         </InlineEditField>
 
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-base font-semibold text-[#8B5E34]">
+        <div className="hjh-sky-heading flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-base font-semibold text-[#6F4824]">
           <span>{t.labels.hostedBy}</span>
           <InlineEditField
             value={content.host}
@@ -380,10 +380,10 @@ export default function ExploreTab() {
           </InlineEditField>
         </div>
 
-        <p className="text-sm sm:text-base text-[#6B5136] flex flex-wrap items-center gap-x-2 gap-y-1">
+        <p className="hjh-sky-heading text-sm sm:text-base font-medium text-[#3A3026] flex flex-wrap items-center gap-x-2 gap-y-1">
           {taglineParts.map((part, idx) => (
             <span key={`${part}-${idx}`} className="inline-flex items-center gap-2">
-              {idx > 0 && <span aria-hidden="true" className="text-[#8B5E34]/65">·</span>}
+              {idx > 0 && <span aria-hidden="true" className="text-[#8B5E34]/75">·</span>}
               <span>{part}</span>
             </span>
           ))}

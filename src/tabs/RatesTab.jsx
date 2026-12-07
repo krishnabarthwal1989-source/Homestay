@@ -282,7 +282,7 @@ export default function RatesTab() {
             label="Edit Food & Shop heading"
             onSave={(val) => updateUiCopy('foodShopHeading', val)}
           >
-            <h2 id="food-shop-heading" className="text-xl sm:text-2xl font-semibold text-[#3A2817]">
+            <h2 id="food-shop-heading" className="hjh-sky-heading text-xl sm:text-2xl font-semibold text-[#2C241B]">
               {ui.foodShopHeading || 'Food & Shop'}
             </h2>
           </InlineEditField>
@@ -465,19 +465,19 @@ export default function RatesTab() {
             label="Edit Rates heading"
             onSave={(val) => updateUiCopy('ratesHeading', val)}
           >
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#3A2817]">
+            <h1 className="hjh-sky-heading text-3xl sm:text-4xl font-semibold tracking-tight text-[#2C241B]">
               {ui.ratesHeading || t?.tabHeadings?.rates || 'Direct Owner Tariff'}
             </h1>
           </InlineEditField>
 
           {loading && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-[#6B5136]">
+            <span className="hjh-sky-heading inline-flex items-center gap-1.5 text-xs font-medium text-[#3A3026]">
               <Loader2 className="h-3.5 w-3.5 animate-spin text-[#8B5E34]" />
               <span>{isHi ? 'दरें लोड हो रही हैं...' : 'Syncing live rates...'}</span>
             </span>
           )}
         </div>
-        <p className="text-sm text-[#6B5136]">
+        <p className="hjh-sky-heading text-sm font-medium text-[#3A3026]">
           {safeContent.name} · {t?.labels?.hostedBy || 'Hosted by'} {safeContent.host}
         </p>
       </section>

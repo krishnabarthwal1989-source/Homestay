@@ -95,19 +95,21 @@ function HomestayShell() {
         </TabErrorBoundary>
 
         {memorialText && (
-          <footer className="mt-10 pt-5 border-t border-[#D9BF93] text-center">
-            <InlineEditField
-              value={content.memorialFooter}
-              allowEmpty
-              label="Edit footer note"
-              onSave={(val) => updateLocalized((target) => ({ ...target, memorialFooter: val }))}
-              onDelete={() => updateLocalized((target) => ({ ...target, memorialFooter: '' }))}
-              className="justify-center"
-            >
-              <p className="text-xs sm:text-sm text-[#6B5136] tracking-wide">
-                {content.memorialFooter}
-              </p>
-            </InlineEditField>
+          <footer className="mt-10 text-center">
+            <div className="inline-block rounded-2xl bg-[#FCFDF9]/76 backdrop-blur-md border border-white/75 px-5 py-2.5 shadow-[0_4px_16px_rgba(32,54,44,0.08)]">
+              <InlineEditField
+                value={content.memorialFooter}
+                allowEmpty
+                label="Edit footer note"
+                onSave={(val) => updateLocalized((target) => ({ ...target, memorialFooter: val }))}
+                onDelete={() => updateLocalized((target) => ({ ...target, memorialFooter: '' }))}
+                className="justify-center"
+              >
+                <p className="text-xs sm:text-sm font-medium text-[#4F4438] tracking-wide">
+                  {content.memorialFooter}
+                </p>
+              </InlineEditField>
+            </div>
           </footer>
         )}
       </main>

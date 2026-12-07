@@ -79,11 +79,11 @@ export default function PhotoSlot({ slot, label, tab = 'explore', sectionKey = '
       }`}
     >
       <div
-        className={`relative overflow-hidden border ${
+        className={`relative overflow-hidden border backdrop-blur-md ${
           shape === 'circle' ? 'aspect-square rounded-full' : `aspect-[4/3] ${shapeClass}`
         } ${
-          src ? 'border-[#D9BF93]' : 'border-dashed border-[#D9BF93]'
-        } bg-[#FBF4E6]`}
+          src ? 'border-white/80' : 'border-dashed border-[#B6CEBA]'
+        } bg-[#FCFDF9]/78 shadow-[0_4px_18px_rgba(32,54,44,0.08)]`}
       >
         {src ? (
           <img
@@ -93,14 +93,14 @@ export default function PhotoSlot({ slot, label, tab = 'explore', sectionKey = '
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-2 p-3 text-center text-sm text-[#6B5136]">
-            <ImageIcon className="h-5 w-5 text-[#8B5E34]/75" />
+          <div className="flex h-full flex-col items-center justify-center gap-2 p-3 text-center text-sm text-[#4F4438]">
+            <ImageIcon className="h-5 w-5 text-[#8B5E34]/80" />
             <span>{placeholderText}</span>
           </div>
         )}
 
         {isBusy && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#FBF4E6]/85">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#FCFDF9]/85 backdrop-blur-sm">
             <Loader2 className="h-5 w-5 animate-spin text-[#8B5E34]" />
           </div>
         )}
@@ -113,7 +113,7 @@ export default function PhotoSlot({ slot, label, tab = 'explore', sectionKey = '
           label="Edit photo caption"
           onSave={(val) => updatePhotoMeta(slot, { caption: val })}
         >
-          <p className="text-xs font-medium text-[#3A2817] leading-snug">
+          <p className="hjh-sky-heading text-xs font-medium text-[#2C241B] leading-snug">
             {meta.caption || (isHi ? 'कैप्शन लिखें' : 'Add caption')}
           </p>
         </InlineEditField>

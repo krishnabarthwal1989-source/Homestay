@@ -70,11 +70,11 @@ export default function QuestionsTab() {
           label="Edit Questions heading"
           onSave={(val) => updateUiCopy('questionsHeading', val)}
         >
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#3A2817]">
+          <h1 className="hjh-sky-heading text-3xl sm:text-4xl font-semibold tracking-tight text-[#2C241B]">
             {ui.questionsHeading || t.tabHeadings.questions}
           </h1>
         </InlineEditField>
-        <p className="text-sm text-[#6B5136]">
+        <p className="hjh-sky-heading text-sm font-medium text-[#3A3026]">
           {content.name} · {t.labels.hostedBy} {content.host}
         </p>
       </section>
@@ -136,7 +136,7 @@ export default function QuestionsTab() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={t.labels.enterName}
-                    className="w-full min-h-[48px] rounded-xl border border-[#D9BF93] bg-[#FFFBF2] px-3.5 py-2.5 text-sm text-[#3A2817] placeholder:text-[#6B5136]/60 focus:border-[#8B5E34] focus:bg-[#FBF4E6] focus:outline-none"
+                    className="w-full min-h-[48px] rounded-xl border border-[#C7DEC9] bg-white/85 px-3.5 py-2.5 text-sm text-[#2C241B] placeholder:text-[#5C5043]/65 focus:border-[#8B5E34] focus:bg-white focus:outline-none"
                   />
                 </div>
 
@@ -154,7 +154,7 @@ export default function QuestionsTab() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full min-h-[48px] rounded-xl border border-[#D9BF93] bg-[#FFFBF2] px-3.5 py-2.5 text-sm text-[#3A2817] placeholder:text-[#6B5136]/60 focus:border-[#8B5E34] focus:bg-[#FBF4E6] focus:outline-none"
+                    className="w-full min-h-[48px] rounded-xl border border-[#C7DEC9] bg-white/85 px-3.5 py-2.5 text-sm text-[#2C241B] placeholder:text-[#5C5043]/65 focus:border-[#8B5E34] focus:bg-white focus:outline-none"
                   />
                   <OwnerUnlock
                     email={email}
@@ -179,7 +179,7 @@ export default function QuestionsTab() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder={t.labels.questionPlaceholder}
-                    className="w-full rounded-xl border border-[#D9BF93] bg-[#FFFBF2] px-3.5 py-2.5 text-sm text-[#3A2817] placeholder:text-[#6B5136]/60 focus:border-[#8B5E34] focus:bg-[#FBF4E6] focus:outline-none"
+                    className="w-full rounded-xl border border-[#C7DEC9] bg-white/85 px-3.5 py-2.5 text-sm text-[#2C241B] placeholder:text-[#5C5043]/65 focus:border-[#8B5E34] focus:bg-white focus:outline-none"
                   />
                 </div>
 

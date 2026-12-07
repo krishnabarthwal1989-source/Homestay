@@ -116,11 +116,13 @@ export default function WelcomeQuiz({ onComplete }) {
     <div className="relative z-10 min-h-dvh bg-transparent text-[#3A2817] flex flex-col">
       {/* Top Bar: Homestay name + Skip button */}
       <div className="w-full max-w-2xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex items-center justify-between gap-3">
-        <span className="font-display text-base font-semibold text-[#3A2817]">{content.name}</span>
+        <span className="hjh-sky-heading font-display text-base font-semibold text-[#2C241B]">
+          {content.name}
+        </span>
         <button
           type="button"
           onClick={handleSkip}
-          className="min-h-[48px] px-4 py-2 rounded-xl text-sm font-medium text-[#3A2817] bg-[#FBF4E6] border border-[#D9BF93] hover:bg-[#F1E4CD] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="min-h-[48px] px-4 py-2 rounded-xl text-sm font-medium text-[#2C241B] bg-[#FCFDF9]/82 backdrop-blur-md border border-white/80 hover:bg-white transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-sm"
         >
           {t.skip}
         </button>
@@ -130,7 +132,7 @@ export default function WelcomeQuiz({ onComplete }) {
       <main className="flex-1 flex flex-col justify-center w-full max-w-xl mx-auto px-4 sm:px-6 py-6">
         {/* Progress Indicator */}
         <div className="mb-5 flex items-center justify-between gap-4">
-          <p className="text-xs font-medium text-[#6B5136] tabular-nums">
+          <p className="hjh-sky-heading text-xs font-semibold text-[#2C241B] tabular-nums">
             {t.stepLabel(stepIndex + 1, totalSteps)}
           </p>
           <div className="flex items-center gap-1.5" aria-hidden="true">
@@ -138,14 +140,14 @@ export default function WelcomeQuiz({ onComplete }) {
               <span
                 key={`step-dot-${idx}`}
                 className={`h-1.5 rounded-full transition-all duration-200 ${
-                  idx <= stepIndex ? 'w-8 bg-[#8B5E34]' : 'w-4 bg-[#D9BF93]'
+                  idx <= stepIndex ? 'w-8 bg-[#8B5E34]' : 'w-4 bg-white/75'
                 }`}
               />
             ))}
           </div>
         </div>
 
-        {/* Animated Light Cream Quiz Card */}
+        {/* Animated Frosted Light Quiz Card */}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={stepKey}
@@ -153,10 +155,10 @@ export default function WelcomeQuiz({ onComplete }) {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: direction > 0 ? -20 : 20 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-2xl border border-[#D9BF93] bg-[#FBF4E6] shadow-[0_8px_28px_rgba(58,40,23,0.08)] p-5 sm:p-7"
+            className="rounded-2xl border border-white/80 bg-[#FCFDF9]/82 backdrop-blur-md shadow-[0_10px_32px_rgba(32,54,44,0.12)] p-5 sm:p-7"
           >
             {/* Your Assistant with hand-drawn brown & gold butler SVG in round frame */}
-            <div className="flex items-center gap-3.5 mb-6 pb-5 border-b border-[#D9BF93]/75">
+            <div className="flex items-center gap-3.5 mb-6 pb-5 border-b border-[#CFE0D1]/80">
               <AssistantAvatar size="md" />
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-semibold text-[#8B5E34] mb-1">{assistantTitle}</p>
@@ -167,7 +169,7 @@ export default function WelcomeQuiz({ onComplete }) {
                   onSave={(val) => updateQuizCopy(`${stepKey}_assistant`, val)}
                   className="w-full"
                 >
-                  <p className="text-sm sm:text-[15px] text-[#3A2817] leading-relaxed">
+                  <p className="text-sm sm:text-[15px] text-[#2C241B] leading-relaxed">
                     {displayedAssistantLine}
                   </p>
                 </InlineEditField>
@@ -180,12 +182,12 @@ export default function WelcomeQuiz({ onComplete }) {
                 label="Edit question"
                 onSave={(val) => updateQuizCopy(`${stepKey}_question`, val)}
               >
-                <h1 className="text-2xl sm:text-3xl font-semibold text-[#3A2817]">
+                <h1 className="text-2xl sm:text-3xl font-semibold text-[#2C241B]">
                   {displayedQuestion}
                 </h1>
               </InlineEditField>
               {isLanguageStep && currentStep.subtitle && (
-                <p className="text-sm text-[#6B5136] mt-1">{currentStep.subtitle}</p>
+                <p className="text-sm text-[#4F4438] mt-1">{currentStep.subtitle}</p>
               )}
             </div>
 
@@ -200,23 +202,23 @@ export default function WelcomeQuiz({ onComplete }) {
                       onClick={() => handleChooseLanguage(lang.code)}
                       className={`min-h-[64px] w-full flex items-center justify-between gap-3 rounded-xl border px-5 py-4 text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5E34] ${
                         isSelected
-                          ? 'border-[#8B5E34] bg-[#8B5E34] text-[#FBF4E6] shadow-[0_4px_14px_rgba(139,94,52,0.22)]'
-                          : 'border-[#D9BF93] bg-[#F5E9D4] text-[#3A2817] hover:border-[#8B5E34] hover:bg-[#EFE0C4]'
+                          ? 'border-[#8B5E34] bg-[#8B5E34] text-[#FCFDF9] shadow-[0_4px_14px_rgba(139,94,52,0.24)]'
+                          : 'border-[#CFE0D1] bg-white/75 text-[#2C241B] hover:border-[#8B5E34] hover:bg-white'
                       }`}
                     >
                       <span className="flex items-center gap-3 min-w-0">
                         <span
                           className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${
                             isSelected
-                              ? 'bg-[#E2B84D] text-[#3A2817]'
-                              : 'bg-[#FBF4E6] border border-[#D9BF93] text-[#8B5E34]'
+                              ? 'bg-[#E2B84D] text-[#2C241B]'
+                              : 'bg-[#F3FAF3] border border-[#CFE0D1] text-[#8B5E34]'
                           }`}
                         >
                           <Globe className="h-5 w-5" />
                         </span>
                         <span className="font-semibold text-lg">{lang.label}</span>
                       </span>
-                      {isSelected && <Check className="h-5 w-5 text-[#FBF4E6] shrink-0" />}
+                      {isSelected && <Check className="h-5 w-5 text-[#FCFDF9] shrink-0" />}
                     </button>
                   );
                 })}
@@ -235,16 +237,16 @@ export default function WelcomeQuiz({ onComplete }) {
                       onClick={() => handleSelectOption(option.value)}
                       className={`min-h-[58px] w-full flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5E34] ${
                         isSelected
-                          ? 'border-[#8B5E34] bg-[#8B5E34] text-[#FBF4E6] shadow-[0_4px_14px_rgba(139,94,52,0.2)]'
-                          : 'border-[#D9BF93] bg-[#F5E9D4] text-[#3A2817] hover:border-[#8B5E34] hover:bg-[#EFE0C4]'
+                          ? 'border-[#8B5E34] bg-[#8B5E34] text-[#FCFDF9] shadow-[0_4px_14px_rgba(139,94,52,0.22)]'
+                          : 'border-[#CFE0D1] bg-white/75 text-[#2C241B] hover:border-[#8B5E34] hover:bg-white'
                       }`}
                     >
                       <span className="flex items-center gap-3 min-w-0">
                         <span
                           className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
                             isSelected
-                              ? 'bg-[#E2B84D] text-[#3A2817]'
-                              : 'bg-[#FBF4E6] border border-[#D9BF93] text-[#8B5E34]'
+                              ? 'bg-[#E2B84D] text-[#2C241B]'
+                              : 'bg-[#F3FAF3] border border-[#CFE0D1] text-[#8B5E34]'
                           }`}
                         >
                           <Icon className="h-4 w-4" />
@@ -257,7 +259,7 @@ export default function WelcomeQuiz({ onComplete }) {
                           <span className="font-medium text-base">{optLabel}</span>
                         </InlineEditField>
                       </span>
-                      {isSelected && <Check className="h-4 w-4 text-[#FBF4E6] shrink-0" />}
+                      {isSelected && <Check className="h-4 w-4 text-[#FCFDF9] shrink-0" />}
                     </button>
                   );
                 })}
@@ -265,12 +267,12 @@ export default function WelcomeQuiz({ onComplete }) {
             )}
 
             {/* Footer Navigation */}
-            <div className="mt-6 pt-4 border-t border-[#D9BF93]/75 flex items-center justify-between gap-3">
+            <div className="mt-6 pt-4 border-t border-[#CFE0D1]/80 flex items-center justify-between gap-3">
               {stepIndex > 0 ? (
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="min-h-[48px] inline-flex items-center gap-2 rounded-xl border border-[#D9BF93] bg-[#FBF4E6] px-4 py-2 text-base font-medium text-[#3A2817] hover:bg-[#F1E4CD] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="min-h-[48px] inline-flex items-center gap-2 rounded-xl border border-[#CFE0D1] bg-white/80 px-4 py-2 text-base font-medium text-[#2C241B] hover:bg-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>{t.back}</span>
@@ -283,7 +285,7 @@ export default function WelcomeQuiz({ onComplete }) {
                 <button
                   type="button"
                   onClick={handleContinue}
-                  className="min-h-[48px] inline-flex items-center gap-2 rounded-xl bg-[#8B5E34] px-5 py-2 text-base font-semibold text-[#FBF4E6] hover:bg-[#734C28] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="min-h-[48px] inline-flex items-center gap-2 rounded-xl bg-[#8B5E34] px-5 py-2 text-base font-semibold text-[#FCFDF9] hover:bg-[#734C28] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>{stepIndex === totalSteps - 1 ? t.finish : t.next}</span>
                   <ArrowRight className="h-4 w-4" />

@@ -35,11 +35,11 @@ export default function CareTab() {
           label="Edit Care heading"
           onSave={(val) => updateUiCopy('careHeading', val)}
         >
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#3A2817]">
+          <h1 className="hjh-sky-heading text-3xl sm:text-4xl font-semibold tracking-tight text-[#2C241B]">
             {ui.careHeading || t.tabHeadings.care}
           </h1>
         </InlineEditField>
-        <p className="text-sm text-[#6B5136]">
+        <p className="hjh-sky-heading text-sm font-medium text-[#3A3026]">
           {content.name} · {t.labels.hostedBy} {content.host}
         </p>
       </section>
